@@ -1,7 +1,7 @@
 lovell = "0.5"
 check = "cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo test --workspace --locked && uv sync --locked --reinstall-package cowboy-ga && uv run --no-sync pytest -q && uv run --no-sync ruff check && uv run --no-sync ruff format --check"
 budget = 400
-scope = ["crates/", "tests/", "docs/", ".github/", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CLAUDE.md", "lovell.toml", ".gitignore"]
-exclude = ["tests/data/"]
+scope = ["crates/", "python/", "formal/", "tests/", "docs/", ".github/", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "pyproject.toml", "uv.lock", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CLAUDE.md", "lovell.toml", ".gitignore"]
+exclude = ["tests/data/", "formal/lake-manifest.json"]
 tests = true
 reviewer = 'codex exec --effort high -p "${LOVELL_CODEX_PROFILE:?name the Codex profile that confines it, see CONTRIBUTING.md}" -c default_permissions="$LOVELL_CODEX_PROFILE"'
