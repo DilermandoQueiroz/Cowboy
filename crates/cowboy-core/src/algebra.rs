@@ -12,6 +12,7 @@ pub enum Error {
     UnsupportedSignature,
     WrongLength,
     MaskOutOfRange,
+    DegenerateMetric,
 }
 
 impl fmt::Display for Error {
@@ -21,6 +22,9 @@ impl fmt::Display for Error {
             Error::UnsupportedSignature => "an algebra has at most one null axis",
             Error::WrongLength => "a multivector needs one coefficient per blade",
             Error::MaskOutOfRange => "the mask names an axis that the algebra does not have",
+            Error::DegenerateMetric => {
+                "the pseudoscalar has no inverse in an algebra with a null axis"
+            }
         })
     }
 }
@@ -137,6 +141,54 @@ impl Algebra {
     /// Writes the part of `x` of the given grade to `out`. It is zero for a grade above the number of axes.
     pub fn grade<S: Scalar>(&self, x: &[S], grade: usize, out: &mut [S]) -> Result<(), Error> {
         self.by_grade(x, out, |k, c| if k == grade { c } else { S::ZERO })
+    }
+
+    /// Writes the right complement `J(x)` to `out`: `a ^ J(a) = I` for every basis blade a.
+    pub fn right_complement<S: Scalar>(&self, x: &[S], out: &mut [S]) -> Result<(), Error> {
+        self.complement(x, out, |a, rest| blade_sign(self.metric(), a, rest))
+    }
+
+    /// Writes the left complement `J'(x)` to `out`: `J'(a) ^ a = I` for every basis blade a.
+    pub fn left_complement<S: Scalar>(&self, x: &[S], out: &mut [S]) -> Result<(), Error> {
+        self.complement(x, out, |a, rest| blade_sign(self.metric(), rest, a))
+    }
+
+    /// Writes the regressive product `J'(J(x) ^ J(y))` to `out`.
+    pub fn regressive<S: Scalar>(&self, x: &[S], y: &[S], out: &mut [S]) -> Result<(), Error> {
+        let mut buffers = [[S::ZERO; 1 << MAX_AXES]; 3];
+        let [left, right, outer] = buffers.each_mut().map(|b| &mut b[..self.blades()]);
+        self.right_complement(x, left)?;
+        self.right_complement(y, right)?;
+        self.outer(left, right, outer)?;
+        self.left_complement(outer, out)
+    }
+
+    /// Writes the polarity `x I^-1` to `out`, or returns `DegenerateMetric` if there is a null axis.
+    pub fn polarity<S: Scalar>(&self, x: &[S], out: &mut [S]) -> Result<(), Error> {
+        let i = self.pseudoscalar();
+        let square = blade_sign(self.metric(), i, i);
+        if square == 0 {
+            return Err(Error::DegenerateMetric);
+        }
+        self.complement(x, out, |a, _| square * blade_sign(self.metric(), a, i))
+    }
+
+    fn complement<S: Scalar>(
+        &self,
+        x: &[S],
+        out: &mut [S],
+        sign: impl Fn(Mask, Mask) -> i8,
+    ) -> Result<(), Error> {
+        self.check_lengths(&[x.len(), out.len()])?;
+        for (rest, out) in (0..).zip(out) {
+            let a = self.pseudoscalar() ^ rest;
+            *out = add(S::ZERO, sign(a, rest), || x[a as usize]);
+        }
+        Ok(())
+    }
+
+    fn pseudoscalar(&self) -> Mask {
+        (1 << self.n) - 1
     }
 
     fn product<S: Scalar>(

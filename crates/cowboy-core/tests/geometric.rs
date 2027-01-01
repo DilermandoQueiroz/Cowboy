@@ -109,7 +109,7 @@ fn regression_cases_pass() {
     assert_eq!(cases.len(), 17);
     for case in cases {
         let result = product(&case.algebra, &case.args[0], &case.args[1]);
-        assert_eq!(result, case.expected, "{}", case.id);
+        assert_eq!(Ok(result), case.expected, "{}", case.id);
     }
 }
 
