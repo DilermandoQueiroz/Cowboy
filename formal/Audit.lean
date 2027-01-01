@@ -274,6 +274,25 @@ example (x y z : Multivector g) :
 
 end Complements
 
+/-! ## Inverse through the reverse, over a field -/
+
+section Inverse
+
+open Multivector
+
+variable {K : Type*} [Field K] {g : Fin n → K}
+
+example (x : Multivector g) :
+    inverseViaReverse x = ((x * reverse x) 0)⁻¹ • reverse x := rfl
+
+example {x : Multivector g} {s : K} (hs : s ≠ 0) (h : x * reverse x = s • 1) :
+    x * inverseViaReverse x = 1 := mul_inverseViaReverse hs h
+example {x : Multivector g} {s : K} (hs : s ≠ 0) (h : x * reverse x = s • 1) :
+    inverseViaReverse x * x = 1 := inverseViaReverse_mul hs h
+example {x y : Multivector g} (h : x * y = 1) : y * x = 1 := mul_eq_one_symm h
+
+end Inverse
+
 /-! ## Axioms -/
 
 /-- info: 'Cowboy.bladeProduct_zero_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -443,6 +462,15 @@ end Complements
 
 /-- info: 'Cowboy.Multivector.regressive_assoc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Cowboy.Multivector.regressive_assoc
+
+/-- info: 'Cowboy.Multivector.mul_inverseViaReverse' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.mul_inverseViaReverse
+
+/-- info: 'Cowboy.Multivector.inverseViaReverse_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.inverseViaReverse_mul
+
+/-- info: 'Cowboy.Multivector.mul_eq_one_symm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.mul_eq_one_symm
 
 /-- info: 'CowboyRust.blade_sign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms CowboyRust.blade_sign_spec
