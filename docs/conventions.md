@@ -199,6 +199,12 @@ hold in exact arithmetic, for any number of axes and any squares. The main state
    `c(a, b) * c(a XOR b, d) = c(b, d) * c(a, b XOR d)`.
 2. Dense multivectors with this product form an associative algebra with identity.
 
+One statement is proved through translation, so it also relies on the tools that translate Rust to Lean and
+on the Rust compiler:
+
+- The function `blade_sign` of the Rust core returns the coefficient `c(a, b)` defined in Lean, for at most
+  32 axes.
+
 These have no proof in this repository yet. In this order, for masks below 2^n and axes in any order:
 
 3. The mask product is the Clifford product of Mathlib for the diagonal form g.
@@ -207,4 +213,3 @@ These have no proof in this repository yet. In this order, for masks below 2^n a
 5. The four mask tests of section 4 equal their grade definitions.
 6. `J'(J(a)) = a`, `I v a = a` and `a v I = a`.
 7. `inverse_via_reverse` is a two-sided inverse under its condition.
-8. The function of the Rust core returns the coefficient `c(a, b)` defined in Lean.

@@ -6,8 +6,9 @@ not have: the products of geometric algebra, with gradients.
 
 **It is under construction.** There is no release to install, no Python package and no GPU code yet.
 What exists is a small Rust core that computes the geometric product, as a reference for correctness,
-and Lean proofs about that product. The proofs cover the mathematics, not the Rust code. Nothing has been
-benchmarked, so this page makes no claim about speed.
+and Lean proofs about that product. The mathematics is proved, and the Rust function that computes the signs
+is proved through translation. The rest of the Rust code is only tested. Nothing has been benchmarked, so this
+page makes no claim about speed.
 
 ## What is here
 

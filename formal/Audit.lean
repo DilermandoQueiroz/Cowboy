@@ -1,4 +1,5 @@
 import Cowboy
+import CowboyRust
 
 /-!
 # Audit of the main results
@@ -33,6 +34,9 @@ example : (1 : Multivector g) = Multivector.blade g 0 := rfl
 example (x y : Multivector g) (m : BitVec n) : (x + y) m = x m + y m := rfl
 example (r : R) (x : Multivector g) (m : BitVec n) : (r • x) m = r * x m := rfl
 
+open Aeneas.Std in
+example (metric : Slice I8) (i : ℕ) : CowboyRust.metricFn metric i = (metric.val[i]!).val := rfl
+
 /-! ## Statements -/
 
 example (a : BitVec n) : bladeProduct g 0 a = (a, 1) := bladeProduct_zero_left g a
@@ -50,6 +54,20 @@ example (x : Multivector g) : x * 1 = x := Multivector.mul_one x
 example (a b : BitVec n) : Multivector.blade g a * Multivector.blade g b =
     coeff g a b • Multivector.blade g (a ^^^ b) := Multivector.blade_mul_blade a b
 example : Algebra R (Multivector g) := inferInstance
+
+/-! ## Statement proved through translation
+
+`cowboy_core.blade_sign.blade_sign` is generated from the Rust core. `ok` means that it ends without a
+panic, and `setWidth` drops the mask bits at or above the number of axes. -/
+
+open Aeneas.Std in
+example (metric : Slice I8) (a b : U32) (hlen : metric.length ≤ 32)
+    (hm : ∀ i < metric.length, CowboyRust.metricFn metric i = -1 ∨
+      CowboyRust.metricFn metric i = 0 ∨ CowboyRust.metricFn metric i = 1) :
+    ∃ c, cowboy_core.blade_sign.blade_sign metric a b = Result.ok c ∧
+      c.val = coeff (fun i : Fin metric.length => CowboyRust.metricFn metric i)
+        (a.bv.setWidth metric.length) (b.bv.setWidth metric.length) :=
+  CowboyRust.blade_sign_spec metric a b hlen hm
 
 /-! ## Conventions on examples: axis order e0 e1 e2 e3, squares 0 1 1 1 -/
 
@@ -91,5 +109,8 @@ example : bladeProduct pga 0b0011#4 0b0101#4 = (0b0110#4, 0) := by decide
 
 /-- info: 'Cowboy.Multivector.instAlgebra' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Cowboy.Multivector.instAlgebra
+
+/-- info: 'CowboyRust.blade_sign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms CowboyRust.blade_sign_spec
 
 end Audit

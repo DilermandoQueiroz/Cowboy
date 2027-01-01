@@ -39,8 +39,41 @@ jobs:
       - name: Fetch prebuilt Mathlib
         if: steps.changes.outputs.build == 'true'
         working-directory: formal
-        run: lake exe cache get Cowboy.lean Audit.lean
+        run: lake exe cache get Cowboy.lean CowboyRust.lean Audit.lean
       - name: Check the proofs
         if: steps.changes.outputs.build == 'true'
         working-directory: formal
         run: lake build --wfail
+
+  translation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Look for changes to the sign function or its translation
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+            formal crates/cowboy-core/src/blade_sign.rs .github/workflows/proofs.yml; then
+            echo "The sign function and its translation did not change."
+          else
+            echo "check=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install Charon and Aeneas
+        if: steps.changes.outputs.check == 'true'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLO https://github.com/AeneasVerif/aeneas/releases/download/nightly-2027.01.01-f06cd91/aeneas-linux-x86_64.tar.gz
+          echo "3aa07e259b604224f6e87e723ccd7c60dbcec855a4bba4b7bc5a14c9b6dafcc1  aeneas-linux-x86_64.tar.gz" | sha256sum -c
+          mkdir aeneas
+          tar xzf aeneas-linux-x86_64.tar.gz -C aeneas aeneas charon charon-driver
+          echo "$PWD/aeneas" >> "$GITHUB_PATH"
+          rustup toolchain install nightly-2026-11-25 --profile minimal -c rustc-dev,llvm-tools,rust-src
+      - name: Compare the translation with the source
+        if: steps.changes.outputs.check == 'true'
+        run: formal/check-translation.sh
