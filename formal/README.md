@@ -1,7 +1,7 @@
 # Formal proofs
 
-Lean 4 proofs about Cowboy's geometric product and the Rust function that computes its signs. Using, building or changing
-the library does not need anything in this folder.
+Lean 4 proofs about Cowboy's geometric product. Using, building or changing the library does not need
+anything in this folder.
 
 ## What is proved
 
