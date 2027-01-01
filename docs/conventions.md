@@ -118,8 +118,9 @@ when `|p_k| <= t |s|` for every non-scalar blade k. With t > 0 the result may be
 
 - `ReverseProductNotScalar` is also the error when p has an infinite or NaN coefficient, and when t is
   negative or NaN.
-- `ReverseProductZero` can be wrong about x when p underflows. In `f64`, 1e-200 has an inverse, but its
-  square rounds to zero.
+- `ReverseProductZero` can be wrong about x when p is zero only through underflow or rounding. In `f64`,
+  1e-200 has an inverse, but its square underflows to zero.
+- The result itself can overflow: when s is small, a coefficient of `~x / s` can be infinite, without an error.
 
 **Success does not show that x is a versor.** In Cl(3,0), x = 1 + e123 has `x ~x = 2`, and (1 - e123)/2 is its
 inverse, but x mixes even and odd grades, so it is not a product of vectors. This is why neither the

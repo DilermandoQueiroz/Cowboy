@@ -183,7 +183,8 @@ impl Algebra {
     /// absolute value. Otherwise, and when `x ~x` is not finite or the tolerance is negative or NaN,
     /// the error is `ReverseProductNotScalar`, which does not say whether `x` has an inverse.
     ///
-    /// `ReverseProductZero` means that `x` has no inverse, unless `x ~x` underflowed to zero.
+    /// `ReverseProductZero` means that `x` has no inverse, unless `x ~x` is zero only through underflow or
+    /// rounding. The result itself can overflow to infinity when s is small.
     pub fn inverse_via_reverse<S: Float>(
         &self,
         x: &[S],
@@ -197,14 +198,13 @@ impl Algebra {
         self.geometric(x, reverse, product)?;
 
         let s = product[0];
-        let is_scalar = tolerance >= S::ZERO
-            && product.iter().all(|p| p.is_finite())
-            && product[1..].iter().all(|p| p.abs() <= tolerance * s.abs());
-        if !is_scalar {
-            return Err(Error::ReverseProductNotScalar);
-        }
-        if s == S::ZERO {
+        let valid = tolerance >= S::ZERO && product.iter().all(|p| p.is_finite());
+        if valid && product.iter().all(|&p| p == S::ZERO) {
             return Err(Error::ReverseProductZero);
+        }
+        let is_scalar = product[1..].iter().all(|p| p.abs() <= tolerance * s.abs());
+        if !valid || !is_scalar {
+            return Err(Error::ReverseProductNotScalar);
         }
         self.by_grade(x, out, |k, c| reversed(k, c) / s)
     }

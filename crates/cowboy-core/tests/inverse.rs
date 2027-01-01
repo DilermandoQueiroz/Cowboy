@@ -1,6 +1,6 @@
 mod common;
 
-use common::{blade, regression_cases, sort_axes, supported};
+use common::{axes, blade, regression_cases, sort_axes, supported};
 use cowboy_core::{Algebra, Error, Float};
 use serde_json::Value;
 
@@ -111,6 +111,8 @@ fn the_tolerance_bounds_the_largest_coefficient_relative_to_the_scalar() {
     assert_eq!(inverse(&plane, &x, 0.75), Ok(x.map(|c| c / 6.0).to_vec()));
     assert_eq!(inverse(&plane, &x, 0.5), Err(NOT_SCALAR));
 
+    assert_eq!(inverse(&plane, &[0.0; 4], f64::INFINITY), Err(ZERO));
+
     let line = Algebra::new(1, 0, 0).unwrap();
     assert_eq!(inverse(&line, &[1.0, -1.0], 1.0), Ok(vec![0.5, -0.5]));
     assert_eq!(inverse(&line, &[1.0, -1.0], 0.5), Err(NOT_SCALAR));
@@ -144,6 +146,30 @@ fn a_bad_tolerance_or_product_is_not_a_scalar() {
             "{metric:?}"
         );
     }
+}
+
+#[test]
+fn every_non_scalar_coefficient_is_checked() {
+    for (algebra, metric) in supported() {
+        for a in (1..algebra.blades()).filter(|&a| [1, 4, 5].contains(&axes(a).len())) {
+            let mut x = float(&blade(&algebra, a));
+            x[0] = 1.0;
+            assert_eq!(
+                inverse(&algebra, &x, 0.5),
+                Err(NOT_SCALAR),
+                "{metric:?} {a}"
+            );
+        }
+    }
+}
+
+#[test]
+fn rounding_can_cancel_the_product() {
+    let algebra = Algebra::new(2, 2, 0).unwrap();
+    let mut x = [0.0_f32; 16];
+    (x[1], x[2], x[4], x[8]) = (8193.0, 8191.0, 8192.0, 8192.0);
+    assert_eq!(inverse(&algebra, &x, 0.0), Err(ZERO));
+    assert!(inverse(&algebra, &x.map(f64::from), 0.0).is_ok());
 }
 
 #[test]
