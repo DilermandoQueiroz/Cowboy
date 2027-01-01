@@ -60,11 +60,9 @@ struct Random(u64);
 
 impl Random {
     fn integer(&mut self, bits: u32) -> i64 {
-        self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
-        let mut z = self.0;
-        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
-        (z ^ (z >> 31)) as i64 >> (63 - bits)
+        self.0 = self.0.wrapping_mul(6364136223846793005);
+        self.0 = self.0.wrapping_add(1442695040888963407);
+        self.0 as i64 >> (63 - bits)
     }
 
     fn multivector(&mut self, algebra: &Algebra, bits: u32) -> Vec<i64> {
@@ -128,8 +126,7 @@ fn dense_products_and_vector_squares_are_exact_in_integers() {
         let expected = exact_product(&metric, &wide(&x), &wide(&y));
         assert_eq!(wide(&product(&algebra, &x, &y)), expected, "{metric:?}");
 
-        let mut v = blade(&algebra, 0);
-        v[0] = 0;
+        let mut v = vec![0; algebra.blades()];
         let mut square = vec![0; algebra.blades()];
         for (axis, &g) in metric.iter().enumerate() {
             v[1 << axis] = random.integer(20);
@@ -195,10 +192,15 @@ fn floating_point_stays_within_the_error_bound() {
 }
 
 #[test]
-fn a_shared_null_axis_skips_the_term() {
-    let algebra = Algebra::new(0, 0, 1).unwrap();
+fn terms_follow_the_left_mask_and_skip_shared_null_axes() {
+    let plane = Algebra::new(2, 0, 0).unwrap();
+    let large = 2f64.powi(54);
+    let x = [large, -large, 1.0, 0.0];
+    assert_eq!(product(&plane, &x, &[1.0, 1.0, 1.0, 0.0])[0], 1.0);
+
+    let null = Algebra::new(0, 0, 1).unwrap();
     let x = [1.0, f64::INFINITY];
-    assert_eq!(product(&algebra, &x, &x), x);
+    assert_eq!(product(&null, &x, &x), x);
 }
 
 #[test]

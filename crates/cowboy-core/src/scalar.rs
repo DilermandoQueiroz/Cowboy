@@ -1,6 +1,6 @@
 use std::ops::{Add, Mul, Neg, Sub};
 
-/// A coefficient type. `i64` is for exact tests.
+/// A coefficient type. `i64` is for exact tests with small coefficients: overflow is not reported.
 pub trait Scalar:
     Copy + PartialEq + Add<Output = Self> + Sub<Output = Self> + Mul<Output = Self> + Neg<Output = Self>
 {
