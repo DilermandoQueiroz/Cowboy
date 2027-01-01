@@ -4,14 +4,18 @@ Cowboy is becoming a geometric algebra library for deep learning, built for GPUs
 [PyTorch](https://pytorch.org) will be the only library it requires. Cowboy will add what PyTorch does
 not have: the products of geometric algebra, with gradients.
 
-**It is under construction.** There is no release to install and no new code to use yet. Nothing has
-been benchmarked, so this page makes no claim about speed.
+**It is under construction.** There is no release to install, no Python package and no GPU code yet.
+What exists is a small Rust core that computes the geometric product, as a reference for correctness,
+and Lean proofs about that product. The proofs cover the mathematics, not the Rust code. Nothing has been
+benchmarked, so this page makes no claim about speed.
 
 ## What is here
 
 | Path | Content |
 |---|---|
 | [docs/conventions.md](docs/conventions.md) | What each operation means: axis order, signs, products, duality, inverses |
+| [crates/cowboy-core/](crates/cowboy-core/) | The Rust core: the geometric product, tested in Cl(3,0) and the other algebras it accepts |
+| [formal/](formal/README.md) | Lean proofs about the geometric product, and what they do not cover |
 | [legacy/](legacy/) | The original 2021 library, unchanged |
 
 ## Where it comes from
