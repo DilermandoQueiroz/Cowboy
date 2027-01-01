@@ -121,8 +121,7 @@ fn one_is_the_identity_and_the_product_is_associative() {
 fn dense_products_and_vector_squares_are_exact_in_integers() {
     let mut random = Random(1);
     for (algebra, metric) in supported() {
-        let x = random.multivector(&algebra, 20);
-        let y = random.multivector(&algebra, 20);
+        let [x, y] = [(); 2].map(|_| random.multivector(&algebra, 20));
         let expected = exact_product(&metric, &wide(&x), &wide(&y));
         assert_eq!(wide(&product(&algebra, &x, &y)), expected, "{metric:?}");
 
@@ -162,18 +161,19 @@ fn regression_cases_pass() {
 macro_rules! check_rounding {
     ($float:ty) => {
         let digits = <$float>::MANTISSA_DIGITS;
+        let unit = (2.0 as $float).powi(-(digits as i32));
         let mut random = Random(2);
         let mut rounded = false;
         for (algebra, metric) in (0..20).flat_map(|_| supported()) {
             let blades = algebra.blades() as i128;
-            let x = random.multivector(&algebra, digits);
-            let y = random.multivector(&algebra, digits);
-            let float = |x: &[i64]| x.iter().map(|&c| c as $float).collect::<Vec<_>>();
+            let [x, y] = [(); 2].map(|_| random.multivector(&algebra, digits));
+            let float = |x: &[i64]| x.iter().map(|&c| c as $float * unit).collect::<Vec<_>>();
             let result = product(&algebra, &float(&x), &float(&y));
             let exact = exact_product(&metric, &wide(&x), &wide(&y));
             for (k, (&got, want)) in result.iter().zip(exact).enumerate() {
-                let error = (got as i128 - want).abs();
+                let error = ((got / unit / unit) as i128 - want).abs();
                 let size: i128 = (0..x.len())
+                    .filter(|a| sort_axes(&metric, *a, a ^ k).1 != 0)
                     .map(|a| (i128::from(x[a]) * i128::from(y[a ^ k])).abs())
                     .sum();
                 let within = error * ((1 << digits) - blades) <= blades * size;
