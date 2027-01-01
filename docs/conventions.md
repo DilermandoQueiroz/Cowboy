@@ -192,9 +192,9 @@ These checks ran on 2027-01-01, on a CPU, with scripts that are not in this repo
 
 ## Formal proof
 
-The products of sections 3 and 4, `reverse`, `involute`, both complements and the regressive product have
-proofs in Lean. They are in [formal/](../formal/README.md) and hold in exact arithmetic, for any number of
-axes and any squares. The main statements are:
+The products of sections 3 and 4, `reverse`, `involute`, both complements, the regressive product and
+`inverse_via_reverse` have proofs in Lean. They are in [formal/](../formal/README.md) and hold in exact
+arithmetic, for any number of axes and any squares. The main statements are:
 
 1. The product of two basis blades is associative, including null axes:
    `c(a, b) * c(a XOR b, d) = c(b, d) * c(a, b XOR d)`.
@@ -204,16 +204,13 @@ axes and any squares. The main statements are:
    reversion.
 5. The four mask tests of section 4 equal their grade definitions.
 6. `J'(J(a)) = a`, `I v a = a` and `a v I = a`.
+7. `inverse_via_reverse` is a two-sided inverse under its condition.
 
 One statement is proved through translation, so it also relies on the tools that translate Rust to Lean and
 on the Rust compiler:
 
 - The function `blade_sign` of the Rust core returns the coefficient `c(a, b)` defined in Lean, for at most
   32 axes with squares -1, 0 or 1.
-
-These have no proof in this repository yet. In this order, for masks below 2^n and axes in any order:
-
-7. `inverse_via_reverse` is a two-sided inverse under its condition.
 
 The gradients of the geometric product are proved too, in exact arithmetic and for any diagonal metric. If
 a loss L has gradient w at `x y`, its gradients in x and y are:

@@ -64,6 +64,18 @@ complements of `x` and `y`. These results are about the formulas, not about code
 | `I` is an identity of the regressive product on both sides | `pseudoscalar_regressive`, `regressive_pseudoscalar` |
 | The outer and regressive products are associative | `outer_assoc`, `regressive_assoc` |
 
+### Inverse through the reverse
+
+Over any field, and for any diagonal metric. `inverseViaReverse x` is `reverse x / s`, with `s` the coefficient of
+`x * reverse x` at mask 0. The condition is that `x * reverse x` is the scalar `s` and `s` is not zero. These results are
+about the formula in exact arithmetic, with no tolerance, and not about code that computes it.
+
+| Statement, in the namespace `Multivector` | Theorem |
+|---|---|
+| Under the condition, `inverseViaReverse x` is an inverse of `x` on both sides | `mul_inverseViaReverse`, `inverseViaReverse_mul` |
+| An inverse on one side is an inverse on the other side | `mul_eq_one_symm` |
+| When `x * reverse x` is zero, `x` has no inverse on either side | `no_inverse_of_mul_reverse_eq_zero` |
+
 ### Gradients
 
 If a loss has gradient `w` at `x * y`, then its gradient in `x` is `gradLeft y w` and its gradient in `y` is `gradRight x w`:
@@ -98,7 +110,7 @@ gradRight(x, w)[b] = sum over a of coeff(a,b) x[a] w[a XOR b]
 
 ## What is not covered
 
-- Polarity and the inverse.
+- Polarity, and the inverse of a multivector for which `x * reverse x` is not a scalar.
 - The rest of the Rust core: `Algebra::new`, `Algebra::blade_product` and the loop of the dense product. They are tested.
 - The Python package, GPU kernels, the backward of any of them, and floating point.
 
