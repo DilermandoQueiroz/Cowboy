@@ -22,6 +22,26 @@ For every number of axes, every commutative ring and every diagonal metric, null
 Axis `i` is bit `i` of a mask, and a mask stands for the product of its generators in increasing axis order.
 `g i` is the metric entry of axis `i`.
 
+### Gradients
+
+If a loss has gradient `w` at `x * y`, then its gradient in `x` is `gradLeft y w` and its gradient in `y` is `gradRight x w`:
+
+```text
+gradLeft(y, w)[a]  = sum over b of coeff(a,b) y[b] w[a XOR b]
+gradRight(x, w)[b] = sum over a of coeff(a,b) x[a] w[a XOR b]
+```
+
+`coeff(a,b)` is the coefficient of the blade product: the sign times the metric factor.
+
+| Statement, in the namespace `Multivector` | Theorem |
+|---|---|
+| The two formulas are the gradients of the product, over the real numbers | `hasCoeffGradientAt_mul_left`, `hasCoeffGradientAt_mul_right` |
+| The gradients of `gradLeft` and `gradRight` are again one of the three operations | `hasCoeffGradientAt_gradLeft_left` and the three like it |
+| Over any commutative ring, each formula is the only one with its adjoint identity | `eq_gradLeft_iff`, `eq_gradRight_iff` |
+| The short form `w * reverse(y)` fails for every metric with an axis whose square is not 1 | `gradLeft_ne_short_form` |
+
+The last one takes `y` equal to one generator, and relies on a vector being its own reverse. Lean does not define the reverse yet.
+
 ## What is proved through translation
 
 `blade_sign` in [blade_sign.rs](../crates/cowboy-core/src/blade_sign.rs) ends, does not panic, and returns the coefficient
@@ -36,9 +56,8 @@ Axis `i` is bit `i` of a mask, and a mask stands for the product of its generato
 ## What is not covered
 
 - Reversion, grades, and the outer, inner and regressive products.
-- Gradients.
 - The rest of the Rust core: `Algebra::new`, `Algebra::blade_product` and the loop of the dense product. They are tested.
-- Python, GPU kernels and floating point.
+- The Python package, GPU kernels, the backward of any of them, and floating point.
 
 ## Check the proofs
 

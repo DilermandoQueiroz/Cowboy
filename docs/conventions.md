@@ -213,3 +213,11 @@ These have no proof in this repository yet. In this order, for masks below 2^n a
 5. The four mask tests of section 4 equal their grade definitions.
 6. `J'(J(a)) = a`, `I v a = a` and `a v I = a`.
 7. `inverse_via_reverse` is a two-sided inverse under its condition.
+
+The gradients of the geometric product are proved too, in exact arithmetic and for any diagonal metric. If
+a loss L has gradient w at `x y`, its gradients in x and y are:
+
+```text
+dL/dx[a] = sum over b of c(a, b) * y[b] * w[a XOR b]
+dL/dy[b] = sum over a of c(a, b) * x[a] * w[a XOR b]
+```
