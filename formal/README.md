@@ -15,8 +15,12 @@ For every number of axes, every commutative ring and every diagonal metric, null
 | The product of scaled blades is associative | `scaledMul_assoc` |
 | Dense multivectors form an associative algebra with identity | `Multivector.mul_assoc`, `one_mul`, `mul_one`, and the `Algebra` instance |
 | The dense product of two basis blades is their blade product | `Multivector.blade_mul_blade` |
+| Dense multivectors are isomorphic to Mathlib's `CliffordAlgebra` of the form `∑ i, g i * v i ^ 2` | `cliffordEquiv`, `cliffordEquiv_ι` |
+| The isomorphism sends the ordered product of a mask's generators to its basis blade | `cliffordEquiv_cliffordBlade` |
+| Those products multiply in `CliffordAlgebra` as the blade product says | `cliffordBlade_mul` |
 
 Axis `i` is bit `i` of a mask, and a mask stands for the product of its generators in increasing axis order.
+`g i` is the metric entry of axis `i`.
 
 ### Gradients
 
@@ -40,7 +44,6 @@ The last one takes `y` equal to one generator, and relies on a vector being its 
 
 ## What is not covered
 
-- The link to Mathlib's `CliffordAlgebra`.
 - Reversion, grades, and the outer, inner and regressive products.
 - Any code that runs: Rust, Python, GPU kernels, the backward of any of them, and floating point.
 

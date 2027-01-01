@@ -1,0 +1,29 @@
+[build-system]
+requires = ["maturin>=1.17,<2"]
+build-backend = "maturin"
+
+[project]
+name = "cowboy-ga"
+description = "Geometric algebra for deep learning"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE.txt"]
+requires-python = ">=3.11"
+classifiers = ["Private :: Do Not Upload"]
+dynamic = ["version"]
+
+[dependency-groups]
+dev = ["pytest>=9.2", "ruff>=0.17"]
+
+[tool.maturin]
+manifest-path = "crates/cowboy-python/Cargo.toml"
+module-name = "cowboy._core"
+python-source = "python"
+locked = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["legacy"]
