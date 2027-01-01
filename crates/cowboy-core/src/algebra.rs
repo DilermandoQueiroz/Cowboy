@@ -108,6 +108,37 @@ impl Algebra {
         self.product(x, y, out, |a, b| a == b)
     }
 
+    /// Writes `<~x x>_0` to `out`, where only the scalar can be non-zero. It may be negative.
+    pub fn norm_squared<S: Scalar>(&self, x: &[S], out: &mut [S]) -> Result<(), Error> {
+        self.check_lengths(&[x.len(), out.len()])?;
+        out.fill(S::ZERO);
+        for (a, &c) in (0..).zip(x) {
+            let sign = blade_sign(self.metric(), a, a);
+            out[0] = add(out[0], sign, || reversed(grade_of(a), c) * c);
+        }
+        Ok(())
+    }
+
+    /// Writes `~x` to `out`: the sign of grade k is (-1)^(k(k-1)/2).
+    pub fn reverse<S: Scalar>(&self, x: &[S], out: &mut [S]) -> Result<(), Error> {
+        self.by_grade(x, out, reversed)
+    }
+
+    /// Writes the grade involution of `x` to `out`: the sign of grade k is (-1)^k.
+    pub fn involute<S: Scalar>(&self, x: &[S], out: &mut [S]) -> Result<(), Error> {
+        self.by_grade(x, out, |k, c| signed(k, c))
+    }
+
+    /// Writes the reverse of the involution of `x` to `out`: the sign of grade k is (-1)^(k(k+1)/2).
+    pub fn conjugate<S: Scalar>(&self, x: &[S], out: &mut [S]) -> Result<(), Error> {
+        self.by_grade(x, out, |k, c| signed(k * (k + 1) / 2, c))
+    }
+
+    /// Writes the part of `x` of the given grade to `out`. It is zero for a grade above the number of axes.
+    pub fn grade<S: Scalar>(&self, x: &[S], grade: usize, out: &mut [S]) -> Result<(), Error> {
+        self.by_grade(x, out, |k, c| if k == grade { c } else { S::ZERO })
+    }
+
     fn product<S: Scalar>(
         &self,
         x: &[S],
@@ -115,28 +146,63 @@ impl Algebra {
         out: &mut [S],
         keep: impl Fn(usize, usize) -> bool,
     ) -> Result<(), Error> {
-        let blades = self.blades();
-        if x.len() != blades || y.len() != blades || out.len() != blades {
-            return Err(Error::WrongLength);
-        }
+        self.check_lengths(&[x.len(), y.len(), out.len()])?;
         for (k, sum) in out.iter_mut().enumerate() {
             *sum = S::ZERO;
             for (a, &left) in x.iter().enumerate() {
                 let b = a ^ k;
-                if !keep(a, b) {
-                    continue;
-                }
-                match blade_sign(self.metric(), a as Mask, b as Mask) {
-                    0 => {}
-                    1 => *sum = *sum + left * y[b],
-                    _ => *sum = *sum - left * y[b],
+                if keep(a, b) {
+                    let sign = blade_sign(self.metric(), a as Mask, b as Mask);
+                    *sum = add(*sum, sign, || left * y[b]);
                 }
             }
         }
         Ok(())
     }
 
+    fn by_grade<S: Scalar>(
+        &self,
+        x: &[S],
+        out: &mut [S],
+        part: impl Fn(usize, S) -> S,
+    ) -> Result<(), Error> {
+        self.check_lengths(&[x.len(), out.len()])?;
+        for ((a, &c), out) in (0..).zip(x).zip(out) {
+            *out = part(grade_of(a), c);
+        }
+        Ok(())
+    }
+
+    fn check_lengths(&self, lengths: &[usize]) -> Result<(), Error> {
+        if lengths.iter().any(|&length| length != self.blades()) {
+            return Err(Error::WrongLength);
+        }
+        Ok(())
+    }
+
     fn metric(&self) -> &[i8] {
         &self.squares[..usize::from(self.n)]
+    }
+}
+
+fn grade_of(a: Mask) -> usize {
+    a.count_ones() as usize
+}
+
+/// Multiplies `c` by (-1)^exponent.
+fn signed<S: Scalar>(exponent: usize, c: S) -> S {
+    if exponent.is_multiple_of(2) { c } else { -c }
+}
+
+fn reversed<S: Scalar>(grade: usize, c: S) -> S {
+    signed(grade * grade.saturating_sub(1) / 2, c)
+}
+
+/// Adds `sign * term()` to `sum`. A term with sign 0 is not computed.
+fn add<S: Scalar>(sum: S, sign: i8, term: impl FnOnce() -> S) -> S {
+    match sign {
+        0 => sum,
+        1 => sum + term(),
+        _ => sum - term(),
     }
 }
