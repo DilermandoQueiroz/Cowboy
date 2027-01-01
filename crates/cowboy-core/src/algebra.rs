@@ -113,11 +113,8 @@ impl Algebra {
         self.check_lengths(&[x.len(), out.len()])?;
         out.fill(S::ZERO);
         for (a, &c) in (0..).zip(x) {
-            out[0] = add(
-                out[0],
-                blade_sign(self.metric(), a, a),
-                reversed(grade_of(a), c) * c,
-            );
+            let sign = blade_sign(self.metric(), a, a);
+            out[0] = add(out[0], sign, || reversed(grade_of(a), c) * c);
         }
         Ok(())
     }
@@ -156,7 +153,7 @@ impl Algebra {
                 let b = a ^ k;
                 if keep(a, b) {
                     let sign = blade_sign(self.metric(), a as Mask, b as Mask);
-                    *sum = add(*sum, sign, left * y[b]);
+                    *sum = add(*sum, sign, || left * y[b]);
                 }
             }
         }
@@ -201,11 +198,11 @@ fn reversed<S: Scalar>(grade: usize, c: S) -> S {
     signed(grade * grade.saturating_sub(1) / 2, c)
 }
 
-/// Adds `sign * term` to `sum`. A term with sign 0 is skipped, not multiplied by zero.
-fn add<S: Scalar>(sum: S, sign: i8, term: S) -> S {
+/// Adds `sign * term()` to `sum`. A term with sign 0 is not computed.
+fn add<S: Scalar>(sum: S, sign: i8, term: impl FnOnce() -> S) -> S {
     match sign {
         0 => sum,
-        1 => sum + term,
-        _ => sum - term,
+        1 => sum + term(),
+        _ => sum - term(),
     }
 }

@@ -184,6 +184,14 @@ fn regression_cases_pass() {
 }
 
 #[test]
+fn terms_with_a_shared_null_axis_are_not_computed() {
+    let algebra = Algebra::new(0, 0, 1).unwrap();
+    let x = [1, i64::MAX];
+    assert_eq!(unary(Algebra::norm_squared, &algebra, &x), [1, 0]);
+    assert_eq!(binary(Algebra::geometric, &algebra, &x, &[0, 2]), [0, 2]);
+}
+
+#[test]
 fn wrong_lengths_are_errors() {
     let algebra = Algebra::new(3, 0, 0).unwrap();
     for op in BINARY {
