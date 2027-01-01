@@ -163,6 +163,109 @@ fn grade_parts_select_by_axis_count_and_sum_to_the_whole() {
 }
 
 #[test]
+fn duality_matches_sorting_the_axes() {
+    for (algebra, metric) in supported() {
+        let all = algebra.blades() - 1;
+        let right = |a: usize| (all ^ a, sort_axes(&metric, a, all ^ a).1);
+        let left = |a: usize| (all ^ a, sort_axes(&metric, all ^ a, a).1);
+        let volume: i8 = metric.iter().product();
+        for a in 0..=all {
+            let x = blade(&algebra, a);
+            let result = unary(Algebra::right_complement, &algebra, &x);
+            assert_eq!(result, scaled(&algebra, right(a)), "{metric:?} {a}");
+            let result = unary(Algebra::left_complement, &algebra, &x);
+            assert_eq!(result, scaled(&algebra, left(a)), "{metric:?} {a}");
+
+            if volume == 0 {
+                let result = algebra.polarity(&x, &mut x.clone());
+                assert_eq!(result, Err(Error::DegenerateMetric), "{metric:?}");
+            } else {
+                let backwards = axes(all).into_iter().rev();
+                let (mask, sign) = sort(&metric, axes(a).into_iter().chain(backwards).collect());
+                let result = unary(Algebra::polarity, &algebra, &x);
+                assert_eq!(
+                    result,
+                    scaled(&algebra, (mask, sign * volume)),
+                    "{metric:?} {a}"
+                );
+            }
+
+            for b in 0..=all {
+                let ((p, s), (q, t)) = (right(a), right(b));
+                let (joined, u) = if p & q == 0 {
+                    sort_axes(&metric, p, q)
+                } else {
+                    (0, 0)
+                };
+                let (mask, v) = left(joined);
+                let result = binary(Algebra::regressive, &algebra, &x, &blade(&algebra, b));
+                assert_eq!(
+                    result,
+                    scaled(&algebra, (mask, s * t * u * v)),
+                    "{metric:?} {a} {b}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn complements_undo_each_other_and_duality_ignores_the_metric() {
+    let [right, left]: [Unary; 2] = [Algebra::right_complement, Algebra::left_complement];
+    for (algebra, metric) in supported() {
+        let euclidean = Algebra::new(metric.len(), 0, 0).unwrap();
+        let x: Vec<_> = (2..).take(algebra.blades()).collect();
+        let y: Vec<_> = x.iter().map(|c| c * c - 40).collect();
+        assert_eq!(unary(left, &algebra, &unary(right, &algebra, &x)), x);
+        assert_eq!(unary(right, &algebra, &unary(left, &algebra, &x)), x);
+        for op in [right, left] {
+            assert_eq!(unary(op, &algebra, &x), unary(op, &euclidean, &x));
+        }
+        let regressive = |x: &[i64], y: &[i64]| binary(Algebra::regressive, &algebra, x, y);
+        assert_eq!(
+            regressive(&x, &y),
+            binary(Algebra::regressive, &euclidean, &x, &y)
+        );
+        let identity = blade(&algebra, algebra.blades() - 1);
+        assert_eq!(regressive(&identity, &x), x);
+        assert_eq!(regressive(&x, &identity), x);
+    }
+}
+
+#[test]
+fn duality_regression_cases_pass() {
+    let cases = regression_cases("regressive");
+    assert_eq!(cases.len(), 9);
+    for case in cases {
+        let result = binary(
+            Algebra::regressive,
+            &case.algebra,
+            &case.args[0],
+            &case.args[1],
+        );
+        assert_eq!(Ok(result), case.expected, "{}", case.id);
+    }
+    let ops: [(Unary, _, _); 3] = [
+        (Algebra::right_complement, "right_complement", 6),
+        (Algebra::left_complement, "left_complement", 5),
+        (Algebra::polarity, "polarity", 3),
+    ];
+    for (op, name, count) in ops {
+        let cases = regression_cases(name);
+        assert_eq!(cases.len(), count, "{name}");
+        for case in cases {
+            let mut out = vec![1; case.algebra.blades()];
+            let result = op(&case.algebra, &case.args[0], &mut out).map(|()| out);
+            let result = result.map_err(|error| match error {
+                Error::DegenerateMetric => "degenerate_metric".to_string(),
+                other => other.to_string(),
+            });
+            assert_eq!(result, case.expected, "{}", case.id);
+        }
+    }
+}
+
+#[test]
 fn regression_cases_pass() {
     let binary_cases = [("op", 6), ("lc", 7), ("rc", 5), ("sp", 4)];
     for (op, (name, count)) in BINARY.into_iter().zip(binary_cases) {
@@ -170,7 +273,7 @@ fn regression_cases_pass() {
         assert_eq!(cases.len(), count, "{name}");
         for case in cases {
             let result = binary(op, &case.algebra, &case.args[0], &case.args[1]);
-            assert_eq!(result, case.expected, "{}", case.id);
+            assert_eq!(Ok(result), case.expected, "{}", case.id);
         }
     }
     for (op, name) in UNARY.into_iter().zip(["reverse", "involute", "conjugate"]) {
@@ -178,7 +281,7 @@ fn regression_cases_pass() {
         assert_eq!(cases.len(), 4, "{name}");
         for case in cases {
             let result = unary(op, &case.algebra, &case.args[0]);
-            assert_eq!(result, case.expected, "{}", case.id);
+            assert_eq!(Ok(result), case.expected, "{}", case.id);
         }
     }
 }
@@ -194,14 +297,19 @@ fn terms_with_a_shared_null_axis_are_not_computed() {
 #[test]
 fn wrong_lengths_are_errors() {
     let algebra = Algebra::new(3, 0, 0).unwrap();
-    for op in BINARY {
+    for op in BINARY.into_iter().chain([Algebra::regressive as Binary]) {
         for (x, y, out) in [(7, 8, 8), (8, 9, 8), (8, 8, 7)] {
             let result = op(&algebra, &vec![0; x], &vec![0; y], &mut vec![0; out]);
             assert_eq!(result, Err(Error::WrongLength));
         }
     }
+    let duality: [Unary; 3] = [
+        Algebra::right_complement,
+        Algebra::left_complement,
+        Algebra::polarity,
+    ];
     for (x, out) in [(7, 8), (8, 9)] {
-        for op in UNARY {
+        for op in UNARY.into_iter().chain(duality) {
             let result = op(&algebra, &vec![0; x], &mut vec![0; out]);
             assert_eq!(result, Err(Error::WrongLength));
         }

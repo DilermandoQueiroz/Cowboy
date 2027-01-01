@@ -46,7 +46,7 @@ pub struct Case {
     pub id: String,
     pub algebra: Algebra,
     pub args: Vec<Vec<i64>>,
-    pub expected: Vec<i64>,
+    pub expected: Result<Vec<i64>, String>,
 }
 
 pub fn regression_cases(op: &str) -> Vec<Case> {
@@ -67,7 +67,10 @@ pub fn regression_cases(op: &str) -> Vec<Case> {
         Case {
             id: case["id"].to_string(),
             args: case["args"].as_array().unwrap().iter().map(dense).collect(),
-            expected: dense(&case["expected"]),
+            expected: match case["expected"]["error"].as_str() {
+                Some(error) => Err(error.to_string()),
+                None => Ok(dense(&case["expected"])),
+            },
             algebra,
         }
     };
