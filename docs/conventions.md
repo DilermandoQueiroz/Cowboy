@@ -192,13 +192,16 @@ These checks ran on 2027-01-01, on a CPU, with scripts that are not in this repo
 
 ## Formal proof
 
-Only the geometric product, section 3, has proofs in Lean. They are in [formal/](../formal/README.md) and
-hold in exact arithmetic, for any number of axes and any squares. The main statements are:
+The geometric product, section 3, and `reverse`, `involute` and `norm_squared` have proofs in Lean. They
+are in [formal/](../formal/README.md) and hold in exact arithmetic, for any number of axes and any
+squares. The main statements are:
 
 1. The product of two basis blades is associative, including null axes:
    `c(a, b) * c(a XOR b, d) = c(b, d) * c(a, b XOR d)`.
 2. Dense multivectors with this product form an associative algebra with identity.
 3. The mask product is the Clifford product of Mathlib for the diagonal form g.
+4. `~(a b) = ~b ~a`, and `norm_squared` equals its sum `m(a) * x_a^2`, which depends on the sign of
+   reversion.
 
 One statement is proved through translation, so it also relies on the tools that translate Rust to Lean and
 on the Rust compiler:
@@ -208,8 +211,6 @@ on the Rust compiler:
 
 These have no proof in this repository yet. In this order, for masks below 2^n and axes in any order:
 
-4. `~(a b) = ~b ~a`, and `norm_squared` equals its sum `m(a) * x_a^2`, which depends on the sign of
-   reversion.
 5. The four mask tests of section 4 equal their grade definitions.
 6. `J'(J(a)) = a`, `I v a = a` and `a v I = a`.
 7. `inverse_via_reverse` is a two-sided inverse under its condition.
