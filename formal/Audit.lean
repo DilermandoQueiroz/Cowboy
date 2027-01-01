@@ -25,13 +25,6 @@ example (a b : BitVec n) : bladeProduct g a b = (a ^^^ b, coeff g a b) := rfl
 example (i : Fin n) : (gen i : BitVec n) = BitVec.twoPow n i := rfl
 example (p q : BitVec n × R) :
     scaledMul g p q = (p.1 ^^^ q.1, p.2 * q.2 * coeff g p.1 q.1) := rfl
-example : Multivector g = (BitVec n → R) := rfl
-example (a : BitVec n) : Multivector.blade g a = fun m => if m = a then 1 else 0 := rfl
-example (x y : Multivector g) (m : BitVec n) :
-    (x * y) m = ∑ a, x a * y (a ^^^ m) * coeff g a (a ^^^ m) := rfl
-example : (1 : Multivector g) = Multivector.blade g 0 := rfl
-example (x y : Multivector g) (m : BitVec n) : (x + y) m = x m + y m := rfl
-example (r : R) (x : Multivector g) (m : BitVec n) : (r • x) m = r * x m := rfl
 
 /-! ## Statements -/
 
@@ -44,12 +37,6 @@ example {i j : Fin n} (h : i ≠ j) :
   bladeProduct_gen_anticomm g h
 example (p q r : BitVec n × R) :
     scaledMul g (scaledMul g p q) r = scaledMul g p (scaledMul g q r) := scaledMul_assoc g p q r
-example (x y z : Multivector g) : x * y * z = x * (y * z) := Multivector.mul_assoc x y z
-example (x : Multivector g) : 1 * x = x := Multivector.one_mul x
-example (x : Multivector g) : x * 1 = x := Multivector.mul_one x
-example (a b : BitVec n) : Multivector.blade g a * Multivector.blade g b =
-    coeff g a b • Multivector.blade g (a ^^^ b) := Multivector.blade_mul_blade a b
-example : Algebra R (Multivector g) := inferInstance
 
 /-! ## Conventions on examples: axis order e0 e1 e2 e3, squares 0 1 1 1 -/
 
@@ -76,20 +63,5 @@ example : bladeProduct pga 0b0011#4 0b0101#4 = (0b0110#4, 0) := by decide
 
 /-- info: 'Cowboy.scaledMul_assoc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Cowboy.scaledMul_assoc
-
-/-- info: 'Cowboy.Multivector.mul_assoc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms Cowboy.Multivector.mul_assoc
-
-/-- info: 'Cowboy.Multivector.one_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms Cowboy.Multivector.one_mul
-
-/-- info: 'Cowboy.Multivector.mul_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms Cowboy.Multivector.mul_one
-
-/-- info: 'Cowboy.Multivector.blade_mul_blade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms Cowboy.Multivector.blade_mul_blade
-
-/-- info: 'Cowboy.Multivector.instAlgebra' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms Cowboy.Multivector.instAlgebra
 
 end Audit

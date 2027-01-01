@@ -1,6 +1,6 @@
 # Formal proofs
 
-Lean 4 proofs about the product that Cowboy computes. Using, building or changing the library does not need
+Lean 4 proofs about Cowboy's geometric product. Using, building or changing the library does not need
 anything in this folder.
 
 ## What is proved
@@ -13,13 +13,12 @@ For every number of axes, every commutative ring and every diagonal metric, null
 | A generator squares to its metric entry | `bladeProduct_gen_self` |
 | Distinct generators anticommute | `bladeProduct_gen_anticomm` |
 | The product of scaled blades is associative | `scaledMul_assoc` |
-| Dense multivectors form an associative algebra with identity | `Multivector.mul_assoc`, `one_mul`, `mul_one`, and the `Algebra` instance |
-| The dense product of two basis blades is their blade product | `Multivector.blade_mul_blade` |
 
 Axis `i` is bit `i` of a mask, and a mask stands for the product of its generators in increasing axis order.
 
 ## What is not covered
 
+- Dense multivectors, which are sums of blades.
 - The link to Mathlib's `CliffordAlgebra`.
 - Reversion, grades, and the outer, inner and regressive products.
 - Gradients.
