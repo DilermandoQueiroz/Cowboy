@@ -177,10 +177,14 @@ impl Algebra {
         self.complement(x, out, |a, _| square * blade_sign(self.metric(), a, i))
     }
 
-    /// Writes `~x / s` to `out`, the two-sided inverse of `x` when `x ~x` is the non-zero scalar s.
+    /// Writes `~x / s` to `out`, where s is the scalar part of `x ~x`, if `x ~x` counts as a non-zero scalar.
     ///
-    /// `x ~x` counts as a scalar when each of its other coefficients is at most `tolerance * |s|` in
-    /// absolute value. Otherwise, and when `x ~x` is not finite or the tolerance is negative or NaN,
+    /// It counts as a scalar when each of its other coefficients is at most `tolerance * |s|` in
+    /// absolute value. The result is an exact two-sided inverse, up to rounding, only when those
+    /// coefficients are zero. With a positive tolerance it can be approximate, or `x` may have no
+    /// inverse: in Cl(1,0), `1 - e1` with tolerance 1 succeeds, and it is a zero divisor.
+    ///
+    /// Otherwise, and when `x ~x` is not finite or the tolerance is negative or NaN,
     /// the error is `ReverseProductNotScalar`, which does not say whether `x` has an inverse.
     ///
     /// `ReverseProductZero` means that `x` has no inverse, unless `x ~x` is zero only through underflow or

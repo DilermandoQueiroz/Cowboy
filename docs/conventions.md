@@ -114,7 +114,8 @@ Otherwise the operation is an error, never a number:
 
 In floating point, rounding can leave small non-scalar coefficients in `x ~x`, so the caller passes a
 tolerance t. There is no default. Write p for `x ~x` and s for its scalar part. Then p counts as a scalar
-when `|p_k| <= t |s|` for every non-scalar blade k. With t > 0 the result may be only an approximate inverse.
+when `|p_k| <= t |s|` for every non-scalar blade k. With t > 0 the result may be only an approximate inverse,
+or x may have no inverse: in Cl(1,0), 1 - e1 with t = 1 gives (1 - e1)/2, and 1 - e1 is a zero divisor.
 
 - `ReverseProductNotScalar` is also the error when p has an infinite or NaN coefficient, and when t is
   negative or NaN.
