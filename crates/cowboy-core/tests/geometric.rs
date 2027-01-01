@@ -196,7 +196,7 @@ fn terms_follow_the_left_mask_and_skip_shared_null_axes() {
     let plane = Algebra::new(2, 0, 0).unwrap();
     let large = 2f64.powi(54);
     let x = [large, -large, 1.0, 0.0];
-    assert_eq!(product(&plane, &x, &[1.0, 1.0, 1.0, 0.0])[0], 1.0);
+    assert_eq!(product(&plane, &x, &[1.0, 0.0, 1.0, 1.0])[2], 1.0);
 
     let null = Algebra::new(0, 0, 1).unwrap();
     let x = [1.0, f64::INFINITY];
