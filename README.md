@@ -5,9 +5,9 @@ Cowboy is becoming a geometric algebra library for deep learning, built for GPUs
 not have: the products of geometric algebra, with gradients.
 
 **It is under construction.** There is no release to install, and no tensor or GPU code yet. What
-exists is a small Rust core that computes the products, involutions and complements, as a reference for correctness,
-a Python package that gives the product of two basis blades from that core, and Lean proofs about the
-geometric product. The proofs cover the mathematics. In the Rust code, only the function that computes the signs is
+exists is a small Rust core that computes the products, involutions, complements and inverses, as a
+reference for correctness, a Python package that gives the product of two basis blades from that core, and
+Lean proofs about the geometric product. The proofs cover the mathematics. In the Rust code, only the function that computes the signs is
 proved through translation. Nothing has been benchmarked, so this page makes no claim about speed.
 
 ## What is here
@@ -15,7 +15,7 @@ proved through translation. Nothing has been benchmarked, so this page makes no 
 | Path | Content |
 |---|---|
 | [docs/conventions.md](docs/conventions.md) | What each operation means: axis order, signs, products, duality, inverses |
-| [crates/cowboy-core/](crates/cowboy-core/) | The Rust core: the products, involutions, complements and polarity, tested in Cl(3,0) and the other algebras it accepts |
+| [crates/cowboy-core/](crates/cowboy-core/) | The Rust core: the products, involutions, duality and inverses, tested in Cl(3,0) and the other algebras it accepts |
 | [python/](python/cowboy/) | The Python package, imported as `cowboy`: an algebra, its size and the product of two basis blades |
 | [formal/](formal/README.md) | Lean proofs about the geometric product, and what they do not cover |
 | [legacy/](legacy/) | The original 2021 library, unchanged |

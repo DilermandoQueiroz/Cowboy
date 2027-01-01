@@ -42,25 +42,25 @@ pub fn blade(algebra: &Algebra, mask: usize) -> Vec<i64> {
     x
 }
 
-pub struct Case {
+pub struct Case<S> {
     pub id: String,
     pub algebra: Algebra,
-    pub args: Vec<Vec<i64>>,
-    pub expected: Result<Vec<i64>, String>,
+    pub args: Vec<Vec<S>>,
+    pub expected: Result<Vec<S>, String>,
 }
 
-pub fn regression_cases(op: &str) -> Vec<Case> {
+pub fn regression_cases<S: Scalar>(op: &str, parse: fn(&Value) -> Option<S>) -> Vec<Case<S>> {
     let text = include_str!("../../../../tests/data/regression-cases.json");
     let data: Value = serde_json::from_str(text).unwrap();
     let cases = data["cases"].as_array().unwrap().iter();
-    let parse = |case: &Value| {
+    let read = |case: &Value| {
         let signature = &data["algebras"][case["algebra"].as_str().unwrap()];
         let count = |key: &str| signature[key].as_u64().unwrap() as usize;
         let algebra = Algebra::new(count("p"), count("q"), count("r")).unwrap();
         let dense = |sparse: &Value| {
-            let mut x = vec![0; algebra.blades()];
+            let mut x = vec![S::ZERO; algebra.blades()];
             for (mask, coefficient) in sparse.as_object().unwrap() {
-                x[mask.parse::<usize>().unwrap()] = coefficient.as_i64().unwrap();
+                x[mask.parse::<usize>().unwrap()] = parse(coefficient).unwrap();
             }
             x
         };
@@ -74,5 +74,5 @@ pub fn regression_cases(op: &str) -> Vec<Case> {
             algebra,
         }
     };
-    cases.filter(|case| case["op"] == op).map(parse).collect()
+    cases.filter(|case| case["op"] == op).map(read).collect()
 }

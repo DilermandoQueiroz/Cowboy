@@ -1,7 +1,7 @@
 use std::fmt;
 
-use crate::Scalar;
 use crate::blade_sign::blade_sign;
+use crate::{Float, Scalar};
 
 pub type Mask = u32;
 pub const MAX_AXES: usize = 5;
@@ -13,6 +13,8 @@ pub enum Error {
     WrongLength,
     MaskOutOfRange,
     DegenerateMetric,
+    ReverseProductNotScalar,
+    ReverseProductZero,
 }
 
 impl fmt::Display for Error {
@@ -25,6 +27,8 @@ impl fmt::Display for Error {
             Error::DegenerateMetric => {
                 "the pseudoscalar has no inverse in an algebra with a null axis"
             }
+            Error::ReverseProductNotScalar => "x ~x is not a scalar within the tolerance",
+            Error::ReverseProductZero => "x ~x is zero",
         })
     }
 }
@@ -171,6 +175,38 @@ impl Algebra {
             return Err(Error::DegenerateMetric);
         }
         self.complement(x, out, |a, _| square * blade_sign(self.metric(), a, i))
+    }
+
+    /// Writes `~x / s` to `out`, the two-sided inverse of `x` when `x ~x` is the non-zero scalar s.
+    ///
+    /// `x ~x` counts as a scalar when each of its other coefficients is at most `tolerance * |s|` in
+    /// absolute value. Otherwise, and when `x ~x` is not finite or the tolerance is negative or NaN,
+    /// the error is `ReverseProductNotScalar`, which does not say whether `x` has an inverse.
+    ///
+    /// `ReverseProductZero` means that `x` has no inverse, unless `x ~x` underflowed to zero.
+    pub fn inverse_via_reverse<S: Float>(
+        &self,
+        x: &[S],
+        tolerance: S,
+        out: &mut [S],
+    ) -> Result<(), Error> {
+        self.check_lengths(&[x.len(), out.len()])?;
+        let mut buffers = [[S::ZERO; 1 << MAX_AXES]; 2];
+        let [reverse, product] = buffers.each_mut().map(|b| &mut b[..self.blades()]);
+        self.reverse(x, reverse)?;
+        self.geometric(x, reverse, product)?;
+
+        let s = product[0];
+        let is_scalar = tolerance >= S::ZERO
+            && product.iter().all(|p| p.is_finite())
+            && product[1..].iter().all(|p| p.abs() <= tolerance * s.abs());
+        if !is_scalar {
+            return Err(Error::ReverseProductNotScalar);
+        }
+        if s == S::ZERO {
+            return Err(Error::ReverseProductZero);
+        }
+        self.by_grade(x, out, |k, c| reversed(k, c) / s)
     }
 
     fn complement<S: Scalar>(

@@ -2,6 +2,7 @@ mod common;
 
 use common::{blade, regression_cases, sort_axes, supported};
 use cowboy_core::{Algebra, Error, Scalar};
+use serde_json::Value;
 
 fn exact_product(metric: &[i8], x: &[i128], y: &[i128]) -> Vec<i128> {
     let mut out = vec![0; x.len()];
@@ -105,7 +106,7 @@ fn dense_products_and_vector_squares_are_exact_in_integers() {
 
 #[test]
 fn regression_cases_pass() {
-    let cases = regression_cases("gp");
+    let cases = regression_cases("gp", Value::as_i64);
     assert_eq!(cases.len(), 17);
     for case in cases {
         let result = product(&case.algebra, &case.args[0], &case.args[1]);
