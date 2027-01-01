@@ -241,6 +241,39 @@ example (x y : Multivector g) : scalarProduct x y = gradePart 0 (x * y) := scala
 
 end Grades
 
+/-! ## Complements and the regressive product -/
+
+section Complements
+
+open Multivector
+
+example (a : BitVec n) : rest a = BitVec.allOnes n ^^^ a := rfl
+example (x : Multivector g) (m : BitVec n) :
+    rightComplement x m = (-1) ^ swaps (rest m) m * x (rest m) := rfl
+example (x : Multivector g) (m : BitVec n) :
+    leftComplement x m = (-1) ^ swaps m (rest m) * x (rest m) := rfl
+example (x y : Multivector g) : regressive x y =
+    leftComplement (outer (rightComplement x) (rightComplement y)) := rfl
+example : pseudoscalar g = blade g (BitVec.allOnes n) := rfl
+
+example (a : BitVec n) : outer (blade g a) (rightComplement (blade g a)) = pseudoscalar g :=
+  blade_outer_rightComplement a
+example (a : BitVec n) : outer (leftComplement (blade g a)) (blade g a) = pseudoscalar g :=
+  leftComplement_outer_blade a
+example (x : Multivector g) : leftComplement (rightComplement x) = x :=
+  leftComplement_rightComplement x
+example (x : Multivector g) : rightComplement (leftComplement x) = x :=
+  rightComplement_leftComplement x
+example (k : ℕ) (x : Multivector g) : rightComplement (gradePart k x) =
+    (-1 : R) ^ (k * (n - k)) • leftComplement (gradePart k x) := rightComplement_gradePart k x
+example (x : Multivector g) : regressive (pseudoscalar g) x = x := pseudoscalar_regressive x
+example (x : Multivector g) : regressive x (pseudoscalar g) = x := regressive_pseudoscalar x
+example (x y z : Multivector g) : outer (outer x y) z = outer x (outer y z) := outer_assoc x y z
+example (x y z : Multivector g) :
+    regressive (regressive x y) z = regressive x (regressive y z) := regressive_assoc x y z
+
+end Complements
+
 /-! ## Axioms -/
 
 /-- info: 'Cowboy.bladeProduct_zero_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -383,6 +416,33 @@ end Grades
 
 /-- info: 'Cowboy.Multivector.scalarProduct_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Cowboy.Multivector.scalarProduct_eq
+
+/-- info: 'Cowboy.Multivector.blade_outer_rightComplement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.blade_outer_rightComplement
+
+/-- info: 'Cowboy.Multivector.leftComplement_outer_blade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.leftComplement_outer_blade
+
+/-- info: 'Cowboy.Multivector.leftComplement_rightComplement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.leftComplement_rightComplement
+
+/-- info: 'Cowboy.Multivector.rightComplement_leftComplement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.rightComplement_leftComplement
+
+/-- info: 'Cowboy.Multivector.rightComplement_gradePart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.rightComplement_gradePart
+
+/-- info: 'Cowboy.Multivector.pseudoscalar_regressive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.pseudoscalar_regressive
+
+/-- info: 'Cowboy.Multivector.regressive_pseudoscalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.regressive_pseudoscalar
+
+/-- info: 'Cowboy.Multivector.outer_assoc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.outer_assoc
+
+/-- info: 'Cowboy.Multivector.regressive_assoc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.regressive_assoc
 
 /-- info: 'CowboyRust.blade_sign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms CowboyRust.blade_sign_spec

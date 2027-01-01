@@ -49,6 +49,21 @@ the formulas, not about code that computes them.
 | `rightContraction` | `a & b = b` | `r - s`, and zero when `s > r` | `rightContraction_gradePart`, `rightContraction_eq_sum` |
 | `scalarProduct` | `a = b` | 0 | `scalarProduct_eq` |
 
+### Complements and the regressive product
+
+`pseudoscalar` is the blade `I` of all the axes. `rightComplement` and `leftComplement` send a blade to the blade of the
+remaining axes with a sign, and use no metric. `regressive x y` is the left complement of the outer product of the right
+complements of `x` and `y`. These results are about the formulas, not about code that computes them.
+
+| Statement, in the namespace `Multivector` | Theorem |
+|---|---|
+| For a basis blade `a`, the outer product of `a` and its right complement is `I` | `blade_outer_rightComplement` |
+| For a basis blade `a`, the outer product of its left complement and `a` is `I` | `leftComplement_outer_blade` |
+| Each complement undoes the other | `leftComplement_rightComplement`, `rightComplement_leftComplement` |
+| On grade `k` they differ by the sign `(-1)^(k(n-k))` | `rightComplement_gradePart` |
+| `I` is an identity of the regressive product on both sides | `pseudoscalar_regressive`, `regressive_pseudoscalar` |
+| The outer and regressive products are associative | `outer_assoc`, `regressive_assoc` |
+
 ### Gradients
 
 If a loss has gradient `w` at `x * y`, then its gradient in `x` is `gradLeft y w` and its gradient in `y` is `gradRight x w`:
@@ -83,7 +98,7 @@ gradRight(x, w)[b] = sum over a of coeff(a,b) x[a] w[a XOR b]
 
 ## What is not covered
 
-- Complements, the regressive product and the inverse.
+- Polarity and the inverse.
 - The rest of the Rust core: `Algebra::new`, `Algebra::blade_product` and the loop of the dense product. They are tested.
 - The Python package, GPU kernels, the backward of any of them, and floating point.
 
