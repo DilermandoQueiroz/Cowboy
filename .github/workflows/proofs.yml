@@ -1,0 +1,46 @@
+name: proofs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Look for changes to the proofs
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ] && git diff --quiet HEAD^1 HEAD -- formal .github/workflows/proofs.yml; then
+            echo "The proofs did not change."
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install elan
+        if: steps.changes.outputs.build == 'true'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLO https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan-x86_64-unknown-linux-gnu.tar.gz" | sha256sum -c
+          tar xzf elan-x86_64-unknown-linux-gnu.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch prebuilt Mathlib
+        if: steps.changes.outputs.build == 'true'
+        working-directory: formal
+        run: lake exe cache get Cowboy.lean Audit.lean
+      - name: Check the proofs
+        if: steps.changes.outputs.build == 'true'
+        working-directory: formal
+        run: lake build --wfail
