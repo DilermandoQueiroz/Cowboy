@@ -60,6 +60,82 @@ example : bladeProduct pga 0b0100#4 0b0010#4 = (0b0110#4, -1) := by decide
 example : bladeProduct pga 0b0110#4 0b0110#4 = (0#4, -1) := by decide
 example : bladeProduct pga 0b0011#4 0b0101#4 = (0b0110#4, 0) := by decide
 
+/-! ## Gradient of the geometric product -/
+
+section Gradient
+
+open Multivector
+
+example (u v : Multivector g) : pair u v = ∑ m, u m * v m := rfl
+example (x y w : Multivector g) : trilinear x y w =
+    ∑ a, ∑ b, coeff g a b * x a * y b * w (a ^^^ b) := rfl
+example (y w : Multivector g) (a : BitVec n) :
+    gradLeft y w a = ∑ b, coeff g a b * y b * w (a ^^^ b) := rfl
+example (x w : Multivector g) (b : BitVec n) :
+    gradRight x w b = ∑ a, coeff g a b * x a * w (a ^^^ b) := rfl
+example (g : Fin n → ℝ) (L : Multivector g → ℝ) (w x : Multivector g) :
+    HasCoeffGradientAt L w x ↔
+      HasGradientAt (fun u : EuclideanSpace ℝ (BitVec n) => L (WithLp.ofLp u))
+        (WithLp.toLp 2 w) (WithLp.toLp 2 x) := Iff.rfl
+
+example (x y w : Multivector g) : pair w (x * y) = trilinear x y w := pair_mul x y w
+example (w h y : Multivector g) : pair w (h * y) = pair h (gradLeft y w) := pair_mul_left w h y
+example (w x h : Multivector g) : pair w (x * h) = pair h (gradRight x w) := pair_mul_right w x h
+example (y w z : Multivector g) : z = gradLeft y w ↔ ∀ h, pair w (h * y) = pair h z :=
+  eq_gradLeft_iff y w z
+example (x w z : Multivector g) : z = gradRight x w ↔ ∀ h, pair w (x * h) = pair h z :=
+  eq_gradRight_iff x w z
+example (u h w : Multivector g) : pair u (gradLeft h w) = pair h (gradRight u w) :=
+  pair_gradLeft_left u h w
+example (u y h : Multivector g) : pair u (gradLeft y h) = pair h (u * y) :=
+  pair_gradLeft_right u y h
+example (u h w : Multivector g) : pair u (gradRight h w) = pair h (gradLeft u w) :=
+  pair_gradRight_left u h w
+example (u x h : Multivector g) : pair u (gradRight x h) = pair h (x * u) :=
+  pair_gradRight_right u x h
+example {i : Fin n} (hi : g i ≠ 1) :
+    gradLeft (blade g (gen i)) (blade g (gen i)) ≠ blade g (gen i) * blade g (gen i) :=
+  gradLeft_ne_short_form g hi
+
+variable {g : Fin n → ℝ} {L : Multivector g → ℝ} {x y w u : Multivector g}
+
+example (hL : HasCoeffGradientAt L w x) (m : BitVec n) :
+    HasDerivAt (fun t : ℝ => L (x + t • blade g m)) (w m) 0 := hL.hasDerivAt m
+example (hL : HasCoeffGradientAt L w (x * y)) :
+    HasCoeffGradientAt (fun z => L (z * y)) (gradLeft y w) x := hasCoeffGradientAt_mul_left hL
+example (hL : HasCoeffGradientAt L w (x * y)) :
+    HasCoeffGradientAt (fun z => L (x * z)) (gradRight x w) y := hasCoeffGradientAt_mul_right hL
+example (hL : HasCoeffGradientAt L u (gradLeft y w)) :
+    HasCoeffGradientAt (fun z => L (gradLeft z w)) (gradRight u w) y :=
+  hasCoeffGradientAt_gradLeft_left hL
+example (hL : HasCoeffGradientAt L u (gradLeft y w)) :
+    HasCoeffGradientAt (fun z => L (gradLeft y z)) (u * y) w :=
+  hasCoeffGradientAt_gradLeft_right hL
+example (hL : HasCoeffGradientAt L u (gradRight x w)) :
+    HasCoeffGradientAt (fun z => L (gradRight z w)) (gradLeft u w) x :=
+  hasCoeffGradientAt_gradRight_left hL
+example (hL : HasCoeffGradientAt L u (gradRight x w)) :
+    HasCoeffGradientAt (fun z => L (gradRight x z)) (x * u) w :=
+  hasCoeffGradientAt_gradRight_right hL
+
+end Gradient
+
+/-! ## The short form `w * reverse y` fails
+
+With `y = w` equal to one generator, which is its own reverse: `e0` of Cl(3,0,1), a null axis,
+and `e2` of Cl(1,3), a negative axis. Each line gives the scalar coefficient. -/
+
+def sta : Fin 4 → ℤ := ![1, -1, -1, -1]
+
+example : Multivector.gradLeft (.blade pga (gen 0)) (.blade pga (gen 0)) 0 = 1 :=
+  Multivector.gradLeft_gen_gen pga 0
+example : (Multivector.blade pga (gen 0) * .blade pga (gen 0)) 0 = 0 :=
+  Multivector.gen_mul_gen pga 0
+example : Multivector.gradLeft (.blade sta (gen 1)) (.blade sta (gen 1)) 0 = 1 :=
+  Multivector.gradLeft_gen_gen sta 1
+example : (Multivector.blade sta (gen 1) * .blade sta (gen 1)) 0 = -1 :=
+  Multivector.gen_mul_gen sta 1
+
 /-! ## Axioms -/
 
 /-- info: 'Cowboy.bladeProduct_zero_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -88,6 +164,63 @@ example : bladeProduct pga 0b0011#4 0b0101#4 = (0b0110#4, 0) := by decide
 
 /-- info: 'Cowboy.Multivector.blade_mul_blade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Cowboy.Multivector.blade_mul_blade
+
+/-- info: 'Cowboy.Multivector.pair_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.pair_mul
+
+/-- info: 'Cowboy.Multivector.pair_mul_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.pair_mul_left
+
+/-- info: 'Cowboy.Multivector.pair_mul_right' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.pair_mul_right
+
+/-- info: 'Cowboy.Multivector.eq_gradLeft_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.eq_gradLeft_iff
+
+/-- info: 'Cowboy.Multivector.eq_gradRight_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.eq_gradRight_iff
+
+/-- info: 'Cowboy.Multivector.pair_gradLeft_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.pair_gradLeft_left
+
+/-- info: 'Cowboy.Multivector.pair_gradLeft_right' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.pair_gradLeft_right
+
+/-- info: 'Cowboy.Multivector.pair_gradRight_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.pair_gradRight_left
+
+/-- info: 'Cowboy.Multivector.pair_gradRight_right' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.pair_gradRight_right
+
+/-- info: 'Cowboy.Multivector.gradLeft_gen_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.gradLeft_gen_gen
+
+/-- info: 'Cowboy.Multivector.gen_mul_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.gen_mul_gen
+
+/-- info: 'Cowboy.Multivector.gradLeft_ne_short_form' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.gradLeft_ne_short_form
+
+/-- info: 'Cowboy.Multivector.HasCoeffGradientAt.hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.HasCoeffGradientAt.hasDerivAt
+
+/-- info: 'Cowboy.Multivector.hasCoeffGradientAt_mul_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.hasCoeffGradientAt_mul_left
+
+/-- info: 'Cowboy.Multivector.hasCoeffGradientAt_mul_right' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.hasCoeffGradientAt_mul_right
+
+/-- info: 'Cowboy.Multivector.hasCoeffGradientAt_gradLeft_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.hasCoeffGradientAt_gradLeft_left
+
+/-- info: 'Cowboy.Multivector.hasCoeffGradientAt_gradLeft_right' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.hasCoeffGradientAt_gradLeft_right
+
+/-- info: 'Cowboy.Multivector.hasCoeffGradientAt_gradRight_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.hasCoeffGradientAt_gradRight_left
+
+/-- info: 'Cowboy.Multivector.hasCoeffGradientAt_gradRight_right' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.hasCoeffGradientAt_gradRight_right
 
 /-- info: 'Cowboy.Multivector.instAlgebra' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Cowboy.Multivector.instAlgebra
