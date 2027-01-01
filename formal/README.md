@@ -22,6 +22,19 @@ For every number of axes, every commutative ring and every diagonal metric, null
 Axis `i` is bit `i` of a mask, and a mask stands for the product of its generators in increasing axis order.
 `g i` is the metric entry of axis `i`.
 
+### Reversion, grade involution and norm
+
+The grade `k` of a mask is its number of set bits. On grade `k`, `reverse` has the sign `(-1)^(k(k-1)/2)` and `involute`
+has the sign `(-1)^k`. `normSquared x` is the coefficient of `reverse x * x` at mask 0. These results are about the
+formulas, not about code that computes them.
+
+| Statement | Theorem |
+|---|---|
+| The reverse of a product is the product of the reverses in the opposite order | `Multivector.reverse_mul` |
+| The grade involution of a product is the product of the grade involutions | `Multivector.involute_mul` |
+| `cliffordEquiv` carries Mathlib's `reverse` and `involute` to these two | `cliffordEquiv_reverse`, `cliffordEquiv_involute` |
+| `normSquared x` is the sum over masks `a` of `m(a) x[a]^2`, with `m(a)` the product of the metric entries of `a` | `Multivector.normSquared_eq` |
+
 ### Gradients
 
 If a loss has gradient `w` at `x * y`, then its gradient in `x` is `gradLeft y w` and its gradient in `y` is `gradRight x w`:
@@ -39,8 +52,9 @@ gradRight(x, w)[b] = sum over a of coeff(a,b) x[a] w[a XOR b]
 | The gradients of `gradLeft` and `gradRight` are again one of the three operations | `hasCoeffGradientAt_gradLeft_left` and the three like it |
 | Over any commutative ring, each formula is the only one with its adjoint identity | `eq_gradLeft_iff`, `eq_gradRight_iff` |
 | The short form `w * reverse(y)` fails for every metric with an axis whose square is not 1 | `gradLeft_ne_short_form` |
+| The short form equals `gradLeft y w` for all `y` and `w` exactly when every axis squares to 1 | `gradLeft_eq_mul_reverse_iff` |
 
-The last one takes `y` equal to one generator, and relies on a vector being its own reverse. Lean does not define the reverse yet.
+`gradLeft_ne_short_form` takes `y` and `w` equal to one generator, which is its own reverse.
 
 ## What is proved through translation
 
@@ -55,7 +69,7 @@ The last one takes `y` equal to one generator, and relies on a vector being its 
 
 ## What is not covered
 
-- Reversion, grades, and the outer, inner and regressive products.
+- Grades, and the outer, inner and regressive products.
 - The rest of the Rust core: `Algebra::new`, `Algebra::blade_product` and the loop of the dense product. They are tested.
 - The Python package, GPU kernels, the backward of any of them, and floating point.
 

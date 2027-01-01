@@ -169,6 +169,37 @@ example : Multivector.gradLeft (.blade sta (gen 1)) (.blade sta (gen 1)) 0 = 1 :
 example : (Multivector.blade sta (gen 1) * .blade sta (gen 1)) 0 = -1 :=
   Multivector.gen_mul_gen sta 1
 
+/-! ## Reversion, grade involution and norm -/
+
+section Reversion
+
+open Multivector
+
+example (a : BitVec n) : grade a = ∑ i : Fin n, if a.getLsbD i then 1 else 0 := rfl
+example (x : Multivector g) (a : BitVec n) :
+    reverse x a = (-1) ^ (grade a * (grade a - 1) / 2) * x a := rfl
+example (x : Multivector g) (a : BitVec n) : involute x a = (-1) ^ grade a * x a := rfl
+example (x : Multivector g) : normSquared x = (reverse x * x) 0 := rfl
+
+example (x y : Multivector g) : reverse (x * y) = reverse y * reverse x := reverse_mul x y
+example (x y : Multivector g) : involute (x * y) = involute x * involute y := involute_mul x y
+example (u : CliffordAlgebra (diagForm g)) :
+    cliffordEquiv g (CliffordAlgebra.reverse u) = reverse (cliffordEquiv g u) :=
+  cliffordEquiv_reverse g u
+example (u : CliffordAlgebra (diagForm g)) :
+    cliffordEquiv g (CliffordAlgebra.involute u) = involute (cliffordEquiv g u) :=
+  cliffordEquiv_involute g u
+example (x : Multivector g) : normSquared x = ∑ a, metricFactor g a * x a ^ 2 := normSquared_eq x
+example : (∀ y w : Multivector g, gradLeft y w = w * reverse y) ↔ ∀ i, g i = 1 :=
+  gradLeft_eq_mul_reverse_iff g
+
+/-- The signs on grades 0 to 5 in the table of the conventions. -/
+example : (List.range 6).map (fun k => (-1 : ℤ) ^ (k * (k - 1) / 2)) = [1, 1, -1, -1, 1, 1] := by
+  decide
+example : (List.range 6).map (fun k => (-1 : ℤ) ^ k) = [1, -1, 1, -1, 1, -1] := by decide
+
+end Reversion
+
 /-! ## Axioms -/
 
 /-- info: 'Cowboy.bladeProduct_zero_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -269,6 +300,24 @@ example : (Multivector.blade sta (gen 1) * .blade sta (gen 1)) 0 = -1 :=
 
 /-- info: 'Cowboy.cliffordBlade_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Cowboy.cliffordBlade_mul
+
+/-- info: 'Cowboy.Multivector.reverse_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.reverse_mul
+
+/-- info: 'Cowboy.Multivector.involute_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.involute_mul
+
+/-- info: 'Cowboy.Multivector.normSquared_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.normSquared_eq
+
+/-- info: 'Cowboy.Multivector.gradLeft_eq_mul_reverse_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.gradLeft_eq_mul_reverse_iff
+
+/-- info: 'Cowboy.cliffordEquiv_reverse' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.cliffordEquiv_reverse
+
+/-- info: 'Cowboy.cliffordEquiv_involute' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.cliffordEquiv_involute
 
 /-- info: 'CowboyRust.blade_sign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms CowboyRust.blade_sign_spec
