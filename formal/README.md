@@ -42,10 +42,22 @@ gradRight(x, w)[b] = sum over a of coeff(a,b) x[a] w[a XOR b]
 
 The last one takes `y` equal to one generator, and relies on a vector being its own reverse. Lean does not define the reverse yet.
 
+## What is proved through translation
+
+`blade_sign` in [blade_sign.rs](../crates/cowboy-core/src/blade_sign.rs) ends, does not panic, and returns the coefficient
+`coeff` of the blade product. The theorem is `blade_sign_spec`.
+
+- It holds for any metric of at most 32 axes with entries -1, 0 or 1, and for any two `u32` masks. Mask bits at or above the
+  number of axes are ignored: the result is the coefficient of the masks without them.
+- It is about [CowboyCore.lean](CowboyRust/CowboyCore.lean), which [Charon](https://github.com/AeneasVerif/charon) and
+  [Aeneas](https://github.com/AeneasVerif/aeneas) generate from the Rust source. So it also relies on both tools, on Aeneas's
+  Lean model of Rust integers and slices, and on the Rust compiler.
+
 ## What is not covered
 
 - Reversion, grades, and the outer, inner and regressive products.
-- Any code that runs: Rust, Python, GPU kernels, the backward of any of them, and floating point.
+- The rest of the Rust core: `Algebra::new`, `Algebra::blade_product` and the loop of the dense product. They are tested.
+- The Python package, GPU kernels, the backward of any of them, and floating point.
 
 ## Check the proofs
 
@@ -53,13 +65,21 @@ Needs [elan](https://github.com/leanprover/elan), git and about 6 GB of disk.
 
 ```bash
 cd formal
-lake exe cache get Cowboy.lean Audit.lean
+lake exe cache get Cowboy.lean CowboyRust.lean Audit.lean
 lake build --wfail
 ```
 
 The first `lake` command downloads prebuilt Mathlib files. Without it, Mathlib compiles from source, which takes hours.
 `LEAN_NUM_THREADS=2` limits the memory used. To change versions, set `MATHLIB_NO_CACHE_ON_UPDATE=1` before `lake update`, or it
 downloads all of Mathlib.
+
+## Update the translation
+
+CI fails when `blade_sign.rs` no longer gives the committed translation. Moving its lines is enough, because the translation
+records line numbers. To update it, install Charon, Aeneas and the Rust nightly they use with the commands of the
+`translation` job in [proofs.yml](../.github/workflows/proofs.yml), put the two programs on `PATH`, and run
+`formal/check-translation.sh --update`, which does not need Lean. Then check the proofs, because the theorem may no longer
+hold. Do not edit `CowboyCore.lean` by hand.
 
 ## Rules
 

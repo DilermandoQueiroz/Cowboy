@@ -1,4 +1,5 @@
 import Cowboy
+import CowboyRust
 
 /-!
 # Audit of the main results
@@ -40,6 +41,9 @@ example {A : Type*} [Monoid A] (f : Fin n → A) (a : BitVec n) (k : ℕ) (h : k
     orderedProd f a (k + 1) = orderedProd f a k * if a.getLsbD k then f ⟨k, h⟩ else 1 := by
   simp [orderedProd, h]
 
+open Aeneas.Std in
+example (metric : Slice I8) (i : ℕ) : CowboyRust.metricFn metric i = (metric.val[i]!).val := rfl
+
 /-! ## Statements -/
 
 example (a : BitVec n) : bladeProduct g 0 a = (a, 1) := bladeProduct_zero_left g a
@@ -65,6 +69,20 @@ example (a : BitVec n) : cliffordEquiv g (cliffordBlade g a) = Multivector.blade
 example (a b : BitVec n) :
     cliffordBlade g a * cliffordBlade g b = coeff g a b • cliffordBlade g (a ^^^ b) :=
   cliffordBlade_mul g a b
+
+/-! ## Statement proved through translation
+
+`cowboy_core.blade_sign.blade_sign` is generated from the Rust core. `ok` means that it ends without a
+panic, and `setWidth` drops the mask bits at or above the number of axes. -/
+
+open Aeneas.Std in
+example (metric : Slice I8) (a b : U32) (hlen : metric.length ≤ 32)
+    (hm : ∀ i < metric.length, CowboyRust.metricFn metric i = -1 ∨
+      CowboyRust.metricFn metric i = 0 ∨ CowboyRust.metricFn metric i = 1) :
+    ∃ c, cowboy_core.blade_sign.blade_sign metric a b = Result.ok c ∧
+      c.val = coeff (fun i : Fin metric.length => CowboyRust.metricFn metric i)
+        (a.bv.setWidth metric.length) (b.bv.setWidth metric.length) :=
+  CowboyRust.blade_sign_spec metric a b hlen hm
 
 /-! ## Conventions on examples: axis order e0 e1 e2 e3, squares 0 1 1 1 -/
 
@@ -251,5 +269,8 @@ example : (Multivector.blade sta (gen 1) * .blade sta (gen 1)) 0 = -1 :=
 
 /-- info: 'Cowboy.cliffordBlade_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Cowboy.cliffordBlade_mul
+
+/-- info: 'CowboyRust.blade_sign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms CowboyRust.blade_sign_spec
 
 end Audit
