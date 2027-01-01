@@ -121,8 +121,8 @@ or x may have no inverse: in Cl(1,0), 1 - e1 with t = 1 gives (1 - e1)/2, and 1 
   negative or NaN.
 - `ReverseProductZero` can be wrong about x when p is zero only through underflow or rounding. In `f64`,
   1e-200 has an inverse, but its square underflows to zero.
-- When s is so small that it loses digits to underflow, neither the test nor the result is reliable, even
-  with t = 0. Scale x first.
+- When s loses its digits to underflow or to cancellation, neither the test nor the result is reliable, even
+  with t = 0. Scaling x helps only with underflow.
 - The result itself can overflow: when s is small, a coefficient of `~x / s` can be infinite, without an error.
 
 **Success does not show that x is a versor.** In Cl(3,0), x = 1 + e123 has `x ~x = 2`, and (1 - e123)/2 is its
