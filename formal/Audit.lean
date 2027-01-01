@@ -290,6 +290,8 @@ example {x : Multivector g} {s : K} (hs : s ≠ 0) (h : x * reverse x = s • 1)
 example {x : Multivector g} {s : K} (hs : s ≠ 0) (h : x * reverse x = s • 1) :
     inverseViaReverse x * x = 1 := inverseViaReverse_mul hs h
 example {x y : Multivector g} (h : x * y = 1) : y * x = 1 := mul_eq_one_symm h
+example {x : Multivector g} (h : x * reverse x = 0) (y : Multivector g) :
+    x * y ≠ 1 ∧ y * x ≠ 1 := no_inverse_of_mul_reverse_eq_zero h y
 
 end Inverse
 
@@ -471,6 +473,9 @@ end Inverse
 
 /-- info: 'Cowboy.Multivector.mul_eq_one_symm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Cowboy.Multivector.mul_eq_one_symm
+
+/-- info: 'Cowboy.Multivector.no_inverse_of_mul_reverse_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.no_inverse_of_mul_reverse_eq_zero
 
 /-- info: 'CowboyRust.blade_sign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms CowboyRust.blade_sign_spec

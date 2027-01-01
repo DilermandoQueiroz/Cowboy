@@ -74,6 +74,7 @@ about the formula in exact arithmetic, with no tolerance, and not about code tha
 |---|---|
 | Under the condition, `inverseViaReverse x` is an inverse of `x` on both sides | `mul_inverseViaReverse`, `inverseViaReverse_mul` |
 | An inverse on one side is an inverse on the other side | `mul_eq_one_symm` |
+| When `x * reverse x` is zero, `x` has no inverse on either side | `no_inverse_of_mul_reverse_eq_zero` |
 
 ### Gradients
 
@@ -109,7 +110,7 @@ gradRight(x, w)[b] = sum over a of coeff(a,b) x[a] w[a XOR b]
 
 ## What is not covered
 
-- Polarity, and the inverse of a multivector for which `x * reverse x` is not a non-zero scalar.
+- Polarity, and the inverse of a multivector for which `x * reverse x` is not a scalar.
 - The rest of the Rust core: `Algebra::new`, `Algebra::blade_product` and the loop of the dense product. They are tested.
 - The Python package, GPU kernels, the backward of any of them, and floating point.
 
