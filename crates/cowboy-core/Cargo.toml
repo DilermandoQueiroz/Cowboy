@@ -1,0 +1,10 @@
+[package]
+name = "cowboy-core"
+version = "0.0.0"
+description = "Reference implementation of geometric algebra for Cowboy"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dev-dependencies]
+serde_json = "1"

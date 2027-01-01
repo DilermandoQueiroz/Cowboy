@@ -1,0 +1,94 @@
+use std::fmt;
+
+use crate::Scalar;
+use crate::blade_sign::blade_sign;
+
+pub type Mask = u32;
+pub const MAX_AXES: usize = 5;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Error {
+    TooManyAxes,
+    UnsupportedSignature,
+    WrongLength,
+    MaskOutOfRange,
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Error::TooManyAxes => "an algebra has at most 5 axes",
+            Error::UnsupportedSignature => "an algebra has at most one null axis",
+            Error::WrongLength => "a multivector needs one coefficient per blade",
+            Error::MaskOutOfRange => "the mask names an axis that the algebra does not have",
+        })
+    }
+}
+
+impl std::error::Error for Error {}
+
+/// The geometric algebra Cl(p,q,r): the null axis first, then the positive and the negative ones.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Algebra {
+    squares: [i8; MAX_AXES],
+    n: u8,
+}
+
+impl Algebra {
+    pub fn new(p: usize, q: usize, r: usize) -> Result<Self, Error> {
+        if r > 1 {
+            return Err(Error::UnsupportedSignature);
+        }
+        let n = p.saturating_add(q).saturating_add(r);
+        if n > MAX_AXES {
+            return Err(Error::TooManyAxes);
+        }
+        let mut squares = [0; MAX_AXES];
+        squares[r..r + p].fill(1);
+        squares[r + p..n].fill(-1);
+        Ok(Self {
+            squares,
+            n: n as u8,
+        })
+    }
+
+    /// The number of basis blades, which is the length of a dense multivector.
+    pub fn blades(&self) -> usize {
+        1 << self.n
+    }
+
+    /// The product of two basis blades, as the resulting blade and its coefficient: -1, 0 or 1.
+    pub fn blade_product(&self, a: Mask, b: Mask) -> Result<(Mask, i8), Error> {
+        if (a | b) >> self.n != 0 {
+            return Err(Error::MaskOutOfRange);
+        }
+        Ok((a ^ b, blade_sign(self.metric(), a, b)))
+    }
+
+    /// Writes the geometric product `x y` to `out`.
+    ///
+    /// Terms are added in ascending order of the left mask. A term with a shared null axis is
+    /// skipped, so an infinite coefficient there does not produce NaN.
+    pub fn geometric<S: Scalar>(&self, x: &[S], y: &[S], out: &mut [S]) -> Result<(), Error> {
+        let blades = self.blades();
+        if x.len() != blades || y.len() != blades || out.len() != blades {
+            return Err(Error::WrongLength);
+        }
+        for (k, sum) in out.iter_mut().enumerate() {
+            *sum = S::ZERO;
+            for (a, &left) in x.iter().enumerate() {
+                let b = a ^ k;
+                match blade_sign(self.metric(), a as Mask, b as Mask) {
+                    0 => {}
+                    1 => *sum = *sum + left * y[b],
+                    _ => *sum = *sum - left * y[b],
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn metric(&self) -> &[i8] {
+        &self.squares[..usize::from(self.n)]
+    }
+}
