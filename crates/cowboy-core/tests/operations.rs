@@ -2,6 +2,7 @@ mod common;
 
 use common::{axes, blade, regression_cases, sort, sort_axes, supported};
 use cowboy_core::{Algebra, Error};
+use serde_json::Value;
 
 type Unary = fn(&Algebra, &[i64], &mut [i64]) -> Result<(), Error>;
 type Binary = fn(&Algebra, &[i64], &[i64], &mut [i64]) -> Result<(), Error>;
@@ -234,7 +235,7 @@ fn complements_undo_each_other_and_duality_ignores_the_metric() {
 
 #[test]
 fn duality_regression_cases_pass() {
-    let cases = regression_cases("regressive");
+    let cases = regression_cases("regressive", Value::as_i64);
     assert_eq!(cases.len(), 9);
     for case in cases {
         let result = binary(
@@ -251,7 +252,7 @@ fn duality_regression_cases_pass() {
         (Algebra::polarity, "polarity", 3),
     ];
     for (op, name, count) in ops {
-        let cases = regression_cases(name);
+        let cases = regression_cases(name, Value::as_i64);
         assert_eq!(cases.len(), count, "{name}");
         for case in cases {
             let mut out = vec![1; case.algebra.blades()];
@@ -269,7 +270,7 @@ fn duality_regression_cases_pass() {
 fn regression_cases_pass() {
     let binary_cases = [("op", 6), ("lc", 7), ("rc", 5), ("sp", 4)];
     for (op, (name, count)) in BINARY.into_iter().zip(binary_cases) {
-        let cases = regression_cases(name);
+        let cases = regression_cases(name, Value::as_i64);
         assert_eq!(cases.len(), count, "{name}");
         for case in cases {
             let result = binary(op, &case.algebra, &case.args[0], &case.args[1]);
@@ -277,7 +278,7 @@ fn regression_cases_pass() {
         }
     }
     for (op, name) in UNARY.into_iter().zip(["reverse", "involute", "conjugate"]) {
-        let cases = regression_cases(name);
+        let cases = regression_cases(name, Value::as_i64);
         assert_eq!(cases.len(), 4, "{name}");
         for case in cases {
             let result = unary(op, &case.algebra, &case.args[0]);

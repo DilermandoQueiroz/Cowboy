@@ -4,7 +4,7 @@ Status: accepted, 2027-01-01.
 
 This document can be read on its own. It fixes what every Cowboy operation will mean, so that the Rust
 core, the Python API, GPU kernels and Lean proofs all speak about the same functions. So far the
-[Rust core](../crates/cowboy-core/) has sections 1 to 6. Its
+[Rust core](../crates/cowboy-core/) has sections 1 to 7. Its
 [Python package](../python/cowboy/) and the [Lean proofs](../formal/README.md) cover only the geometric
 product.
 
@@ -76,6 +76,8 @@ each rule is a mask test, and the coefficient is `c(a, b)` from section 3.
 The scalar product applies no reversion. `norm_squared` may be negative, and may be zero for a non-zero
 multivector.
 
+`grade` keeps the part of one multivector of the stated grade. It is zero for a grade above n.
+
 ### 5. Involutions
 
 | Operation | Sign on grade k | k = 0, 1, 2, 3, 4, 5 |
@@ -109,6 +111,19 @@ Otherwise the operation is an error, never a number:
 |---|---|---|
 | `ReverseProductNotScalar` | `x ~x` has a non-scalar part | Nothing: 2 + e1 fails here and has the inverse (2 - e1)/3 |
 | `ReverseProductZero` | `x ~x = 0` | x has no inverse: it is zero, or a zero divisor such as e0 |
+
+In floating point, rounding can leave small non-scalar coefficients in `x ~x`, so the caller passes a
+tolerance t. There is no default. Write p for `x ~x` and s for its scalar part. Then p counts as a scalar
+when `|p_k| <= t |s|` for every non-scalar blade k. With t > 0 the result may be only an approximate inverse,
+or x may have no inverse: in Cl(1,0), 1 - e1 with t = 1 gives (1 - e1)/2, and 1 - e1 is a zero divisor.
+
+- `ReverseProductNotScalar` is also the error when p has an infinite or NaN coefficient, and when t is
+  negative or NaN.
+- `ReverseProductZero` can be wrong about x when p is zero only through underflow or rounding. In `f64`,
+  1e-200 has an inverse, but its square underflows to zero.
+- When s loses its digits to underflow or to cancellation, neither the test nor the result is reliable, even
+  with t = 0. Scaling x helps only with underflow.
+- The result itself can overflow: when s is small, a coefficient of `~x / s` can be infinite, without an error.
 
 **Success does not show that x is a versor.** In Cl(3,0), x = 1 + e123 has `x ~x = 2`, and (1 - e123)/2 is its
 inverse, but x mixes even and odd grades, so it is not a product of vectors. This is why neither the

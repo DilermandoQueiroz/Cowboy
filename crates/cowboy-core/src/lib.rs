@@ -10,4 +10,4 @@ mod blade_sign;
 mod scalar;
 
 pub use algebra::{Algebra, Error, MAX_AXES, Mask};
-pub use scalar::Scalar;
+pub use scalar::{Float, Scalar};
