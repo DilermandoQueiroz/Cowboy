@@ -53,8 +53,8 @@ downloads all of Mathlib.
 
 ## Update the translation
 
-After any change to `blade_sign.rs`, even one that only moves lines, CI fails until the translation is updated. Lean is not
-needed for this step. Install Charon, Aeneas and the Rust nightly they use with the commands of the `translation` job in
+CI fails when `blade_sign.rs` no longer gives the committed translation. Moving its lines is enough, because the
+translation records line numbers. Lean is not needed to update it. Install Charon, Aeneas and the Rust nightly they use with the commands of the `translation` job in
 [proofs.yml](../.github/workflows/proofs.yml), put the two programs on `PATH`, and run `formal/check-translation.sh --update`.
 Then check the proofs, because the theorem may no longer hold. Do not edit `CowboyCore.lean` by hand.
 
