@@ -1,5 +1,6 @@
 import inspect
 import json
+import runpy
 from pathlib import Path
 
 import cowboy
@@ -115,7 +116,7 @@ def describe(owner):
     for name, member in members.items():
         parameters = inspect.signature(member).parameters.values() if callable(member) else ()
         described[name] = (
-            [(parameter.name, parameter.default) for parameter in parameters],
+            [(each.name, each.kind, each.default) for each in parameters],
             inspect.isdatadescriptor(member),
             inspect.getdoc(member),
         )
@@ -123,7 +124,5 @@ def describe(owner):
 
 
 def test_the_stub_describes_the_module():
-    stub = {}
-    source = (Path(cowboy.__file__).parent / "_core.pyi").read_text()
-    exec("from __future__ import annotations\n" + source, stub)
+    stub = runpy.run_path(Path(cowboy.__file__).parent / "_core.pyi")
     assert describe(stub["Algebra"]) == describe(Algebra)

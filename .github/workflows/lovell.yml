@@ -19,13 +19,14 @@ jobs:
       - name: Install the toolchain that rust-toolchain.toml pins
         run: rustup toolchain install
       - name: Run the check that the change proposes, when it differs from the base's
-        env:
-          BASE: HEAD^1
         run: |
-          git diff --quiet "$BASE" HEAD -- lovell.toml || python3 -c '
+          python3 -c '
           import subprocess, sys, tomllib
-          check = tomllib.load(open("lovell.toml", "rb"))["check"]
-          sys.exit(subprocess.run(check, shell=True).returncode)'
+          def check(ref):
+              policy = subprocess.check_output(["git", "show", f"{ref}:lovell.toml"], text=True)
+              return tomllib.loads(policy)["check"]
+          if check("HEAD") != check("HEAD^1"):
+              sys.exit(subprocess.run(check("HEAD"), shell=True).returncode)'
       - name: Run the project's check and lovell's gates against the base of the merge commit
         env:
           BASE: HEAD^1
