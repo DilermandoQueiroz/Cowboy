@@ -1,68 +1,31 @@
 # Cowboy
 
-Cowboy é uma biblioteca Python para Álgebra Geométrica, ela foi desenvolvida para dar suporte as minhas pesquisas de iniciação cientifica (IC) para auxiliar no Problema de Geometria de Distâncias Molecular (PGDM).
+Cowboy is becoming a geometric algebra library for deep learning, built for GPUs and for training.
+[PyTorch](https://pytorch.org) will be the only library it requires. Cowboy will add what PyTorch does
+not have: the products of geometric algebra, with gradients.
 
-A Álgebra Geométrica é uma boa ferramenta para representar algebricamente os objetos geométricos,  tornando ela uma boa alternativa a Álgebra Linear, sua estrutura é construída baseada no conceito de subespaço vetorial.
+**It is under construction.** There is no release to install and no new code to use yet. Nothing has
+been benchmarked, so this page makes no claim about speed.
 
-Algumas das interpretações geométricas:
+## What is here
 
-![](https://upload.wikimedia.org/wikipedia/commons/2/27/N_vector_positive.svg)
+| Path | Content |
+|---|---|
+| [docs/conventions.md](docs/conventions.md) | What each operation means: axis order, signs, products, duality, inverses |
+| [legacy/](legacy/) | The original 2021 library, unchanged |
 
+## Where it comes from
 
-### Estrutura do multivetor
+Cowboy was the first library written by Dilermando Queiroz. He made it in 2021, in Python, to support
+his undergraduate research on the molecular distance geometry problem: finding the shape of a molecule
+from some of the distances between its atoms.
 
-----
+That version is kept as it was. The files are in [legacy/](legacy/), with
+[notes](legacy/NOTES.md) on what it got right and where it fails, and the tag
+[`legacy-2021`](https://github.com/DilermandoQueiroz/Cowboy/tree/legacy-2021) marks the repository
+before the restructuring. Its [README](legacy/README.md) and
+[example notebook](legacy/exemplo.ipynb) are in Portuguese.
 
-O multivetor pode ser inicializado como:
+## License
 
-```python
-from cowboy import *  # import cowboy
-
-# cria um multivetor vazio
-a = MultiVetor()
-
-# cria um multivetor que é um escalar
-b = MultiVetor(5)
-
-# cria o multivetor 5 + 3*e1 + 1*e1^e2
-c = MultiVetor([[5, 0], [3, 1], [1, 3]])
-```
-
-### Resumo da sintaxe
-
--------
-
-| Sintaxe  | Operação |
-|:-:|:-:|
-| + |  soma |
-| - |  subtração |
-|  ^ | produto externo |
-| *  | produto geométrico |
-| / | produto geométrico inverso |
-| ~  | reverso |
-| <<  | contração a esquerda |
-
-### Exemplos de uso
-
-```python
-from cowboy import *
-
-a = MultiVetor([[1, 1], [1, 2]]) # a = 1*e1 + 1*e2
-b = MultiVetor([[1, 7]]) # b = 1*e1^e2^e3
-
-soma = a+a+b # soma = 2*e1 + 2*e2 + e1^e2^e3
-
-pg = a*b # pg = -e1^e3 + e2^e3
-
-b = a # b = 1*e1 + 1*e2
-a = MultiVetor([[1, 1], [1, 4]]) # a = 1*e1 + 1*e2
-c = MultiVetor([[1, 4]]) # c = 1*e3
-
-lcont = c << (a ^ b) # lcont = 1*e1 + 1*e2
-
-base = lcont + [[1, 7]] # lcont = 1*e1 + 1*e2 + 1*e1^e2^e3
-
-reverso = ~base # reverso = 1*e1 + 1*e2 - 1*e1^e2^e3
-
-```
-
+[MIT](LICENSE.txt)
