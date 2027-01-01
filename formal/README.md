@@ -35,6 +35,20 @@ formulas, not about code that computes them.
 | `cliffordEquiv` carries Mathlib's `reverse` and `involute` to these two | `cliffordEquiv_reverse`, `cliffordEquiv_involute` |
 | `normSquared x` is the sum over masks `a` of `m(a) x[a]^2`, with `m(a)` the product of the metric entries of `a` | `Multivector.normSquared_eq` |
 
+### Grades and the products defined by mask tests
+
+`gradePart k x` keeps the coefficients of `x` on masks of grade `k`. The four products keep the terms of `x * y` whose
+masks `a` and `b` pass a test. Each equals its definition by grades, for whole multivectors: take the part of grade `r`
+of `x` and of grade `s` of `y`, keep one grade of their product, and add over all `r` and `s`. These results are about
+the formulas, not about code that computes them.
+
+| Product | Mask test | Grade kept | Theorems, in the namespace `Multivector` |
+|---|---|---|---|
+| `outer` | `a & b = 0` | `r + s` | `outer_gradePart`, `outer_eq_sum` |
+| `leftContraction` | `a & b = a` | `s - r`, and zero when `r > s` | `leftContraction_gradePart`, `leftContraction_eq_sum` |
+| `rightContraction` | `a & b = b` | `r - s`, and zero when `s > r` | `rightContraction_gradePart`, `rightContraction_eq_sum` |
+| `scalarProduct` | `a = b` | 0 | `scalarProduct_eq` |
+
 ### Gradients
 
 If a loss has gradient `w` at `x * y`, then its gradient in `x` is `gradLeft y w` and its gradient in `y` is `gradRight x w`:
@@ -69,7 +83,7 @@ gradRight(x, w)[b] = sum over a of coeff(a,b) x[a] w[a XOR b]
 
 ## What is not covered
 
-- Grades, and the outer, inner and regressive products.
+- Complements, the regressive product and the inverse.
 - The rest of the Rust core: `Algebra::new`, `Algebra::blade_product` and the loop of the dense product. They are tested.
 - The Python package, GPU kernels, the backward of any of them, and floating point.
 
