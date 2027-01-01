@@ -3,8 +3,9 @@
 Status: accepted, 2027-01-01.
 
 This document can be read on its own. It fixes what every Cowboy operation will mean, so that the Rust
-core, the Python API, GPU kernels and Lean proofs all speak about the same functions. None of them is in
-this repository yet.
+core, the Python API, GPU kernels and Lean proofs all speak about the same functions. So far the
+[Rust core](../crates/cowboy-core/) and the [Lean proofs](../formal/README.md) are in this repository, and
+both cover only the geometric product.
 
 ## Context
 
@@ -191,18 +192,19 @@ These checks ran on 2027-01-01, on a CPU, with scripts that are not in this repo
 
 ## Formal proof
 
-Only the product of two basis blades, section 3, has a proof in Lean. It holds in exact arithmetic, for
-any number of axes and any squares, and it is not in this repository yet. It covers two statements:
+Only the geometric product, section 3, has proofs in Lean. They are in [formal/](../formal/README.md) and
+hold in exact arithmetic, for any number of axes and any squares. The main statements are:
 
-1. The product is associative, including null axes:
+1. The product of two basis blades is associative, including null axes:
    `c(a, b) * c(a XOR b, d) = c(b, d) * c(a, b XOR d)`.
-2. The mask product is the Clifford product of Mathlib for the diagonal form g.
+2. Dense multivectors with this product form an associative algebra with identity.
 
-These are not proved yet. In this order, for masks below 2^n and axes in any order:
+These have no proof in this repository yet. In this order, for masks below 2^n and axes in any order:
 
-3. `~(a b) = ~b ~a`, and `norm_squared` equals its sum `m(a) * x_a^2`, which depends on the sign of
+3. The mask product is the Clifford product of Mathlib for the diagonal form g.
+4. `~(a b) = ~b ~a`, and `norm_squared` equals its sum `m(a) * x_a^2`, which depends on the sign of
    reversion.
-4. The four mask tests of section 4 equal their grade definitions.
-5. `J'(J(a)) = a`, `I v a = a` and `a v I = a`.
-6. `inverse_via_reverse` is a two-sided inverse under its condition.
-7. The function of the Rust core returns the coefficient `c(a, b)` defined in Lean.
+5. The four mask tests of section 4 equal their grade definitions.
+6. `J'(J(a)) = a`, `I v a = a` and `a v I = a`.
+7. `inverse_via_reverse` is a two-sided inverse under its condition.
+8. The function of the Rust core returns the coefficient `c(a, b)` defined in Lean.
