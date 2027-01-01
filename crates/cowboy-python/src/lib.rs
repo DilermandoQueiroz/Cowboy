@@ -50,19 +50,14 @@ fn value_error(error: Error) -> PyErr {
     PyValueError::new_err(error.to_string())
 }
 
-/// Reads a non-negative integer. One that does not fit becomes the largest `u32`, which the core
-/// rejects with its own message.
 fn natural(value: &Bound<'_, PyAny>) -> PyResult<u32> {
-    match value.extract::<u32>() {
-        Err(error) if error.is_instance_of::<PyOverflowError>(value.py()) => {
-            if value.lt(0)? {
-                let message = format!("expected a non-negative integer, got {value}");
-                return Err(PyValueError::new_err(message));
-            }
-            Ok(u32::MAX)
+    value.extract::<u32>().map_err(|error| {
+        if error.is_instance_of::<PyOverflowError>(value.py()) {
+            PyValueError::new_err(format!("expected an integer from 0 to {}", u32::MAX))
+        } else {
+            error
         }
-        result => result,
-    }
+    })
 }
 
 #[pymodule]

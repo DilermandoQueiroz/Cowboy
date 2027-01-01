@@ -1,4 +1,3 @@
-import ast
 import inspect
 import json
 from pathlib import Path
@@ -71,11 +70,12 @@ def test_regression_cases_pass(case):
     [
         ((6,), "at most 5 axes"),
         ((3, 3), "at most 5 axes"),
-        ((2**64, 2**64), "at most 5 axes"),
+        ((2**32 - 1, 2**32 - 1), "at most 5 axes"),
         ((3, 0, 2), "at most one null axis"),
-        ((-1,), "non-negative integer, got -1"),
-        ((3, -1), "non-negative integer, got -1"),
-        ((3, 0, -1), "non-negative integer, got -1"),
+        ((2**64,), "expected an integer from 0 to 4294967295"),
+        ((-1,), "expected an integer from 0 to 4294967295"),
+        ((3, -1), "expected an integer from 0 to 4294967295"),
+        ((3, 0, -1), "expected an integer from 0 to 4294967295"),
     ],
 )
 def test_an_unsupported_signature_is_an_error(signature, message):
@@ -87,9 +87,10 @@ def test_an_unsupported_signature_is_an_error(signature, message):
     ("mask", "message"),
     [
         (8, "names an axis that the algebra does not have"),
-        (2**32, "names an axis that the algebra does not have"),
-        (2**64, "names an axis that the algebra does not have"),
-        (-1, "non-negative integer, got -1"),
+        (2**32 - 1, "names an axis that the algebra does not have"),
+        (2**32, "expected an integer from 0 to 4294967295"),
+        (-1, "expected an integer from 0 to 4294967295"),
+        (-(2**64), "expected an integer from 0 to 4294967295"),
     ],
 )
 def test_a_mask_outside_the_algebra_is_an_error(mask, message):
@@ -107,11 +108,22 @@ def test_a_value_that_is_not_an_integer_is_an_error():
         Algebra(3).blade_product(1.0, 1)
 
 
+def describe(owner):
+    """The public API of a class, without its types."""
+    members = {"": owner} | {k: v for k, v in vars(owner).items() if not k.startswith("_")}
+    described = {}
+    for name, member in members.items():
+        parameters = inspect.signature(member).parameters.values() if callable(member) else ()
+        described[name] = (
+            [(parameter.name, parameter.default) for parameter in parameters],
+            inspect.isdatadescriptor(member),
+            inspect.getdoc(member),
+        )
+    return described
+
+
 def test_the_stub_describes_the_module():
-    stub = ast.parse((Path(cowboy.__file__).parent / "_core.pyi").read_text())
-    (algebra,) = [node for node in stub.body if isinstance(node, ast.ClassDef)]
-    methods = [node for node in algebra.body if isinstance(node, ast.FunctionDef)]
-    described = {node.name: ast.get_docstring(node) for node in methods if node.name != "__new__"}
-    public = [name for name in vars(Algebra) if not name.startswith("_")]
-    assert described == {name: inspect.getdoc(getattr(Algebra, name)) for name in public}
-    assert ast.get_docstring(algebra) == inspect.getdoc(Algebra)
+    stub = {}
+    source = (Path(cowboy.__file__).parent / "_core.pyi").read_text()
+    exec("from __future__ import annotations\n" + source, stub)
+    assert describe(stub["Algebra"]) == describe(Algebra)
