@@ -18,9 +18,9 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install the toolchain that rust-toolchain.toml pins
         run: rustup toolchain install
-      - name: Run the project's check and lovell's gates
+      - name: Run the project's check and lovell's gates against the base of the merge commit
         env:
-          BASE: origin/${{ github.base_ref }}
+          BASE: HEAD^1
         run: |
           pin="$( (git show "$BASE:lovell.toml" 2>/dev/null || cat lovell.toml) |
             sed -n "s/^lovell *= *[\"']\([0-9.]*\)[\"'].*/\1/p")"
