@@ -1,0 +1,27 @@
+name: lovell
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  lovell:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install the toolchain that rust-toolchain.toml pins
+        run: rustup toolchain install
+      - name: Run the project's check and lovell's gates against the base of the merge commit
+        env:
+          BASE: HEAD^1
+        run: |
+          pin="$( (git show "$BASE:lovell.toml" 2>/dev/null || cat lovell.toml) |
+            sed -n "s/^lovell *= *[\"']\([0-9.]*\)[\"'].*/\1/p")"
+          uvx --from "lovell${pin:+==$pin.*}" lovell check --base "$BASE"
