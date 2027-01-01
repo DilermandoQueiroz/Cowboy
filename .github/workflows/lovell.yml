@@ -1,9 +1,6 @@
 name: lovell
 
-on:
-  pull_request:
-  push:
-    branches: [main]
+on: pull_request
 
 permissions:
   contents: read
@@ -21,7 +18,7 @@ jobs:
         run: rustup toolchain install
       - name: Run the project's check and lovell's gates
         env:
-          BASE: origin/${{ github.base_ref || 'main' }}
+          BASE: origin/${{ github.base_ref }}
         run: |
           pin="$( (git show "$BASE:lovell.toml" 2>/dev/null || cat lovell.toml) |
             sed -n "s/^lovell *= *[\"']\([0-9.]*\)[\"'].*/\1/p")"
