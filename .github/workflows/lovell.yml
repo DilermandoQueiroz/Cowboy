@@ -25,3 +25,13 @@ jobs:
           pin="$( (git show "$BASE:lovell.toml" 2>/dev/null || cat lovell.toml) |
             sed -n "s/^lovell *= *[\"']\([0-9.]*\)[\"'].*/\1/p")"
           uvx --from "lovell${pin:+==$pin.*}" lovell check --base "$BASE"
+      - name: Run the check that the change proposes, when it differs from the base's
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -c '
+          import subprocess, sys, tomllib
+          def check(ref):
+              policy = subprocess.check_output(["git", "show", f"{ref}:lovell.toml"], text=True)
+              return tomllib.loads(policy)["check"]
+          if check("HEAD") != check("HEAD^1"):
+              sys.exit(subprocess.run(check("HEAD"), shell=True).returncode)'
