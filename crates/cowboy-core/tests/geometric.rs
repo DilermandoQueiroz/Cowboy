@@ -1,33 +1,7 @@
-use cowboy_core::{Algebra, Error, MAX_AXES, Scalar};
-use serde_json::Value;
+mod common;
 
-fn supported() -> impl Iterator<Item = (Algebra, Vec<i8>)> {
-    let axes = 0..=MAX_AXES;
-    axes.clone()
-        .flat_map(move |p| axes.clone().map(move |q| (p, q)))
-        .flat_map(|(p, q)| [(p, q, 0), (p, q, 1)])
-        .filter(|(p, q, r)| p + q + r <= MAX_AXES)
-        .map(|(p, q, r)| {
-            let metric = [vec![0; r], vec![1; p], vec![-1; q]].concat();
-            (Algebra::new(p, q, r).unwrap(), metric)
-        })
-}
-
-fn sort_axes(metric: &[i8], a: usize, b: usize) -> (usize, i8) {
-    let axes = |mask: usize| (0..metric.len()).filter(move |i| mask >> i & 1 == 1);
-    let mut word: Vec<usize> = axes(a).chain(axes(b)).collect();
-    let mut sign = 1;
-    while let Some(k) = (1..word.len()).find(|&k| word[k - 1] >= word[k]) {
-        if word[k - 1] == word[k] {
-            sign *= metric[word[k]];
-            word.drain(k - 1..=k);
-        } else {
-            word.swap(k - 1, k);
-            sign = -sign;
-        }
-    }
-    (word.iter().map(|i| 1 << i).sum(), sign)
-}
+use common::{blade, regression_cases, sort_axes, supported};
+use cowboy_core::{Algebra, Error, Scalar};
 
 fn exact_product(metric: &[i8], x: &[i128], y: &[i128]) -> Vec<i128> {
     let mut out = vec![0; x.len()];
@@ -44,12 +18,6 @@ fn product<S: Scalar>(algebra: &Algebra, x: &[S], y: &[S]) -> Vec<S> {
     let mut out = vec![S::ONE; algebra.blades()];
     algebra.geometric(x, y, &mut out).unwrap();
     out
-}
-
-fn blade(algebra: &Algebra, mask: usize) -> Vec<i64> {
-    let mut x = vec![i64::ZERO; algebra.blades()];
-    x[mask] = i64::ONE;
-    x
 }
 
 fn wide(x: &[i64]) -> Vec<i128> {
@@ -137,24 +105,11 @@ fn dense_products_and_vector_squares_are_exact_in_integers() {
 
 #[test]
 fn regression_cases_pass() {
-    let text = include_str!("../../../tests/data/regression-cases.json");
-    let data: Value = serde_json::from_str(text).unwrap();
-    let cases = data["cases"].as_array().unwrap();
-    let products: Vec<_> = cases.iter().filter(|case| case["op"] == "gp").collect();
-    assert_eq!(products.len(), 17);
-    for case in products {
-        let signature = &data["algebras"][case["algebra"].as_str().unwrap()];
-        let count = |key: &str| signature[key].as_u64().unwrap() as usize;
-        let algebra = Algebra::new(count("p"), count("q"), count("r")).unwrap();
-        let dense = |sparse: &Value| {
-            let mut x = vec![0; algebra.blades()];
-            for (mask, coefficient) in sparse.as_object().unwrap() {
-                x[mask.parse::<usize>().unwrap()] = coefficient.as_i64().unwrap();
-            }
-            x
-        };
-        let result = product(&algebra, &dense(&case["args"][0]), &dense(&case["args"][1]));
-        assert_eq!(result, dense(&case["expected"]), "{}", case["id"]);
+    let cases = regression_cases("gp");
+    assert_eq!(cases.len(), 17);
+    for case in cases {
+        let result = product(&case.algebra, &case.args[0], &case.args[1]);
+        assert_eq!(result, case.expected, "{}", case.id);
     }
 }
 
