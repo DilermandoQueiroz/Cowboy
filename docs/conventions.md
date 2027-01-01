@@ -4,8 +4,9 @@ Status: accepted, 2027-01-01.
 
 This document can be read on its own. It fixes what every Cowboy operation will mean, so that the Rust
 core, the Python API, GPU kernels and Lean proofs all speak about the same functions. So far the
-[Rust core](../crates/cowboy-core/), its [Python package](../python/cowboy/) and the
-[Lean proofs](../formal/README.md) are in this repository, and they cover only the geometric product.
+[Rust core](../crates/cowboy-core/) has sections 1 to 4, except `norm_squared`. Its
+[Python package](../python/cowboy/) and the [Lean proofs](../formal/README.md) cover only the geometric
+product.
 
 ## Context
 

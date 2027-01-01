@@ -75,6 +75,46 @@ impl Algebra {
     /// Terms are added in ascending order of the left mask. A term with a shared null axis is
     /// skipped, so an infinite coefficient there does not produce NaN.
     pub fn geometric<S: Scalar>(&self, x: &[S], y: &[S], out: &mut [S]) -> Result<(), Error> {
+        self.product(x, y, out, |_, _| true)
+    }
+
+    /// Writes the outer product `x ^ y` to `out`: the part of grade r + s, for blades of grades r and s.
+    pub fn outer<S: Scalar>(&self, x: &[S], y: &[S], out: &mut [S]) -> Result<(), Error> {
+        self.product(x, y, out, |a, b| a & b == 0)
+    }
+
+    /// Writes the left contraction `x ⌋ y` to `out`: the part of grade s - r, for blades of grades r and s.
+    pub fn left_contraction<S: Scalar>(
+        &self,
+        x: &[S],
+        y: &[S],
+        out: &mut [S],
+    ) -> Result<(), Error> {
+        self.product(x, y, out, |a, b| a & b == a)
+    }
+
+    /// Writes the right contraction `x ⌊ y` to `out`: the part of grade r - s, for blades of grades r and s.
+    pub fn right_contraction<S: Scalar>(
+        &self,
+        x: &[S],
+        y: &[S],
+        out: &mut [S],
+    ) -> Result<(), Error> {
+        self.product(x, y, out, |a, b| a & b == b)
+    }
+
+    /// Writes `<x y>_0` to `out`, where only the scalar can be non-zero. No reversion is applied.
+    pub fn scalar_product<S: Scalar>(&self, x: &[S], y: &[S], out: &mut [S]) -> Result<(), Error> {
+        self.product(x, y, out, |a, b| a == b)
+    }
+
+    fn product<S: Scalar>(
+        &self,
+        x: &[S],
+        y: &[S],
+        out: &mut [S],
+        keep: impl Fn(usize, usize) -> bool,
+    ) -> Result<(), Error> {
         let blades = self.blades();
         if x.len() != blades || y.len() != blades || out.len() != blades {
             return Err(Error::WrongLength);
@@ -83,6 +123,9 @@ impl Algebra {
             *sum = S::ZERO;
             for (a, &left) in x.iter().enumerate() {
                 let b = a ^ k;
+                if !keep(a, b) {
+                    continue;
+                }
                 match blade_sign(self.metric(), a as Mask, b as Mask) {
                     0 => {}
                     1 => *sum = *sum + left * y[b],
