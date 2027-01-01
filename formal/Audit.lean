@@ -200,6 +200,47 @@ example : (List.range 6).map (fun k => (-1 : ℤ) ^ k) = [1, -1, 1, -1, 1, -1] :
 
 end Reversion
 
+/-! ## Grades and the products defined by mask tests
+
+In `maskProduct`, `a` is the mask of the left factor and `a ^^^ m` the mask of the right one. -/
+
+section Grades
+
+open Multivector
+
+example (k : ℕ) (x : Multivector g) (a : BitVec n) :
+    gradePart k x a = if grade a = k then x a else 0 := rfl
+example (p : BitVec n → BitVec n → Prop) [∀ a b, Decidable (p a b)] (x y : Multivector g)
+    (m : BitVec n) : maskProduct p x y m =
+      ∑ a, if p a (a ^^^ m) then x a * y (a ^^^ m) * coeff g a (a ^^^ m) else 0 := rfl
+example (x y : Multivector g) : outer x y = maskProduct (fun a b => a &&& b = 0) x y := rfl
+example (x y : Multivector g) :
+    leftContraction x y = maskProduct (fun a b => a &&& b = a) x y := rfl
+example (x y : Multivector g) :
+    rightContraction x y = maskProduct (fun a b => a &&& b = b) x y := rfl
+example (x y : Multivector g) : scalarProduct x y = maskProduct (fun a b => a = b) x y := rfl
+
+example (a : BitVec n) : grade a ≤ n := grade_le a
+example (r s : ℕ) (x y : Multivector g) : outer (gradePart r x) (gradePart s y) =
+    gradePart (r + s) (gradePart r x * gradePart s y) := outer_gradePart r s x y
+example (r s : ℕ) (x y : Multivector g) : leftContraction (gradePart r x) (gradePart s y) =
+    if r ≤ s then gradePart (s - r) (gradePart r x * gradePart s y) else 0 :=
+  leftContraction_gradePart r s x y
+example (r s : ℕ) (x y : Multivector g) : rightContraction (gradePart r x) (gradePart s y) =
+    if s ≤ r then gradePart (r - s) (gradePart r x * gradePart s y) else 0 :=
+  rightContraction_gradePart r s x y
+example (x y : Multivector g) : outer x y = ∑ r ∈ range (n + 1), ∑ s ∈ range (n + 1),
+    gradePart (r + s) (gradePart r x * gradePart s y) := outer_eq_sum x y
+example (x y : Multivector g) : leftContraction x y = ∑ r ∈ range (n + 1), ∑ s ∈ range (n + 1),
+    if r ≤ s then gradePart (s - r) (gradePart r x * gradePart s y) else 0 :=
+  leftContraction_eq_sum x y
+example (x y : Multivector g) : rightContraction x y = ∑ r ∈ range (n + 1), ∑ s ∈ range (n + 1),
+    if s ≤ r then gradePart (r - s) (gradePart r x * gradePart s y) else 0 :=
+  rightContraction_eq_sum x y
+example (x y : Multivector g) : scalarProduct x y = gradePart 0 (x * y) := scalarProduct_eq x y
+
+end Grades
+
 /-! ## Axioms -/
 
 /-- info: 'Cowboy.bladeProduct_zero_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -318,6 +359,30 @@ end Reversion
 
 /-- info: 'Cowboy.cliffordEquiv_involute' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Cowboy.cliffordEquiv_involute
+
+/-- info: 'Cowboy.grade_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.grade_le
+
+/-- info: 'Cowboy.Multivector.outer_gradePart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.outer_gradePart
+
+/-- info: 'Cowboy.Multivector.leftContraction_gradePart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.leftContraction_gradePart
+
+/-- info: 'Cowboy.Multivector.rightContraction_gradePart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.rightContraction_gradePart
+
+/-- info: 'Cowboy.Multivector.outer_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.outer_eq_sum
+
+/-- info: 'Cowboy.Multivector.leftContraction_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.leftContraction_eq_sum
+
+/-- info: 'Cowboy.Multivector.rightContraction_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.rightContraction_eq_sum
+
+/-- info: 'Cowboy.Multivector.scalarProduct_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.Multivector.scalarProduct_eq
 
 /-- info: 'CowboyRust.blade_sign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms CowboyRust.blade_sign_spec
