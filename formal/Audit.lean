@@ -33,6 +33,13 @@ example (x y : Multivector g) (m : BitVec n) :
 example : (1 : Multivector g) = Multivector.blade g 0 := rfl
 example (x y : Multivector g) (m : BitVec n) : (x + y) m = x m + y m := rfl
 example (r : R) (x : Multivector g) (m : BitVec n) : (r • x) m = r * x m := rfl
+example (v : Fin n → R) : diagForm g v = ∑ i, g i * (v i * v i) := diagForm_apply g v
+example (a : BitVec n) : cliffordBlade g a =
+    orderedProd (fun i => CliffordAlgebra.ι (diagForm g) (Pi.single i 1)) a n := rfl
+example {A : Type*} [Monoid A] (f : Fin n → A) (a : BitVec n) : orderedProd f a 0 = 1 := rfl
+example {A : Type*} [Monoid A] (f : Fin n → A) (a : BitVec n) (k : ℕ) (h : k < n) :
+    orderedProd f a (k + 1) = orderedProd f a k * if a.getLsbD k then f ⟨k, h⟩ else 1 := by
+  simp [orderedProd, h]
 
 open Aeneas.Std in
 example (metric : Slice I8) (i : ℕ) : CowboyRust.metricFn metric i = (metric.val[i]!).val := rfl
@@ -54,6 +61,14 @@ example (x : Multivector g) : x * 1 = x := Multivector.mul_one x
 example (a b : BitVec n) : Multivector.blade g a * Multivector.blade g b =
     coeff g a b • Multivector.blade g (a ^^^ b) := Multivector.blade_mul_blade a b
 example : Algebra R (Multivector g) := inferInstance
+noncomputable example : CliffordAlgebra (diagForm g) ≃ₐ[R] Multivector g := cliffordEquiv g
+example (v : Fin n → R) : cliffordEquiv g (CliffordAlgebra.ι (diagForm g) v) =
+    ∑ i, v i • Multivector.blade g (gen i) := cliffordEquiv_ι g v
+example (a : BitVec n) : cliffordEquiv g (cliffordBlade g a) = Multivector.blade g a :=
+  cliffordEquiv_cliffordBlade g a
+example (a b : BitVec n) :
+    cliffordBlade g a * cliffordBlade g b = coeff g a b • cliffordBlade g (a ^^^ b) :=
+  cliffordBlade_mul g a b
 
 /-! ## Statement proved through translation
 
@@ -109,6 +124,18 @@ example : bladeProduct pga 0b0011#4 0b0101#4 = (0b0110#4, 0) := by decide
 
 /-- info: 'Cowboy.Multivector.instAlgebra' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms Cowboy.Multivector.instAlgebra
+
+/-- info: 'Cowboy.cliffordEquiv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.cliffordEquiv
+
+/-- info: 'Cowboy.cliffordEquiv_ι' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.cliffordEquiv_ι
+
+/-- info: 'Cowboy.cliffordEquiv_cliffordBlade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.cliffordEquiv_cliffordBlade
+
+/-- info: 'Cowboy.cliffordBlade_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Cowboy.cliffordBlade_mul
 
 /-- info: 'CowboyRust.blade_sign_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms CowboyRust.blade_sign_spec

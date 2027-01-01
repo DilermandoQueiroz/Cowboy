@@ -4,8 +4,8 @@ Status: accepted, 2027-01-01.
 
 This document can be read on its own. It fixes what every Cowboy operation will mean, so that the Rust
 core, the Python API, GPU kernels and Lean proofs all speak about the same functions. So far the
-[Rust core](../crates/cowboy-core/) and the [Lean proofs](../formal/README.md) are in this repository, and
-both cover only the geometric product.
+[Rust core](../crates/cowboy-core/), its [Python package](../python/cowboy/) and the
+[Lean proofs](../formal/README.md) are in this repository, and they cover only the geometric product.
 
 ## Context
 
@@ -198,16 +198,16 @@ hold in exact arithmetic, for any number of axes and any squares. The main state
 1. The product of two basis blades is associative, including null axes:
    `c(a, b) * c(a XOR b, d) = c(b, d) * c(a, b XOR d)`.
 2. Dense multivectors with this product form an associative algebra with identity.
+3. The mask product is the Clifford product of Mathlib for the diagonal form g.
 
 One statement is proved through translation, so it also relies on the tools that translate Rust to Lean and
 on the Rust compiler:
 
 - The function `blade_sign` of the Rust core returns the coefficient `c(a, b)` defined in Lean, for at most
-  32 axes.
+  32 axes with squares -1, 0 or 1.
 
 These have no proof in this repository yet. In this order, for masks below 2^n and axes in any order:
 
-3. The mask product is the Clifford product of Mathlib for the diagonal form g.
 4. `~(a b) = ~b ~a`, and `norm_squared` equals its sum `m(a) * x_a^2`, which depends on the sign of
    reversion.
 5. The four mask tests of section 4 equal their grade definitions.
