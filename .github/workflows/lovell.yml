@@ -18,6 +18,14 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install the toolchain that rust-toolchain.toml pins
         run: rustup toolchain install
+      - name: Run the check that the change proposes, when it differs from the base's
+        env:
+          BASE: HEAD^1
+        run: |
+          git diff --quiet "$BASE" HEAD -- lovell.toml || python3 -c '
+          import subprocess, sys, tomllib
+          check = tomllib.load(open("lovell.toml", "rb"))["check"]
+          sys.exit(subprocess.run(check, shell=True).returncode)'
       - name: Run the project's check and lovell's gates against the base of the merge commit
         env:
           BASE: HEAD^1

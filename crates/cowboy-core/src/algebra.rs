@@ -52,6 +52,11 @@ impl Algebra {
         })
     }
 
+    /// The number of axes, p + q + r.
+    pub fn axes(&self) -> usize {
+        self.n.into()
+    }
+
     /// The number of basis blades, which is the length of a dense multivector.
     pub fn blades(&self) -> usize {
         1 << self.n

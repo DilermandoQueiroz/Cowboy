@@ -1,0 +1,16 @@
+[package]
+name = "cowboy-python"
+version = "0.0.0"
+description = "Python binding of the Cowboy core"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+cowboy-core = { path = "../cowboy-core" }
+pyo3 = { version = "0.30", features = ["abi3-py311"] }

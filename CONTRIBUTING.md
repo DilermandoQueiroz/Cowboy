@@ -1,17 +1,19 @@
 # Contributing
 
 Cowboy uses [lovell](https://github.com/DilermandoQueiroz/lovell) to check every change. You need
-[rustup](https://rustup.rs), which installs the toolchain pinned in `rust-toolchain.toml`, and
-[uv](https://docs.astral.sh/uv/). Before you open a pull request, run:
+[rustup](https://rustup.rs), which installs the toolchain pinned in `rust-toolchain.toml`,
+[uv](https://docs.astral.sh/uv/), and Python 3.11 or newer as `python3`. Before you open a pull request,
+run:
 
 ```
 uvx lovell check
 uvx lovell review
 ```
 
-`check` runs the formatter, clippy, the tests and lovell's gates, and CI runs it again. `review`
-sends your change to Codex and runs only on your machine, because CI has no Codex login. Fix the
-findings you can confirm, and say in the pull request why you reject the others.
+`check` runs the formatters, the linters, the Rust tests and lovell's gates. It also builds the Python
+package and runs its tests. CI runs all of it again. `review` sends your change to Codex and runs only
+on your machine, because CI has no Codex login. Fix the findings you can confirm, and say in the pull
+request why you reject the others.
 
 ## Review with Codex
 
